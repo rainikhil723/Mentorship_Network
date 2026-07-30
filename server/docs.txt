@@ -1,0 +1,8 @@
+server/
+├── config/         # Database connection logic
+├── controllers/    # Functions that handle API requests (e.g., loginUser)
+├── middlewares/    # Auth checks (e.g., verifyToken)
+├── models/         # MongoDB schemas (e.g., User.js, Request.js)
+├── routes/         # API URL definitions (e.g., /api/users)
+├── .env            # Your secret keys (DO NOT commit to Git)
+└── server.js       # The main entry point that starts Express and Socket.io
