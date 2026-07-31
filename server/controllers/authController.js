@@ -58,7 +58,7 @@ exports.loginUser = async (req, res) => {
 
         // Create the JWT Token
         const token = jwt.sign(
-            { id: user._id, role: user.role },
+            { id: user._id.toString(), role: user.role, email: user.email },
             process.env.JWT_SECRET,            
             { expiresIn: '7d' }                
         );
@@ -78,5 +78,28 @@ exports.loginUser = async (req, res) => {
     } catch (error) {
         console.error("Login Error:", error);
         res.status(500).json({ success: false, message: 'Server error' });
+    }
+};
+
+
+
+
+exports.getProfile = async (req, res) => {
+    try {
+        // req.user humare authMiddleware se aayega
+        const userId = req.user?.id || req.user?.userId || req.user?._id;
+        
+        // Database se user dhoondho (password ko exclude karke)
+        const user = await User.findById(userId).select('-password');
+        
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        // Frontend ko data bhej do
+        res.status(200).json({ success: true, user: user }); 
+    } catch (error) {
+        console.error("Profile fetch error in controller:", error);
+        res.status(500).json({ success: false, message: 'Server Error' });
     }
 };

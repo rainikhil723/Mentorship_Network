@@ -1,19 +1,25 @@
 const User = require('../models/User');
 
-// GET: Sabhi Alumni (Mentors) ki list nikalna
+// GET: Users ki list nikalna (Student ya Alumni) based on query param
 exports.getAllAlumni = async (req, res) => {
     try {
-        // Database mein sirf unhe dhoondho jinka role 'Alumni' hai
-        // .select('-password') ka matlab hai ki password field frontend ko NAHI bhejna hai (Security!)
-        const alumni = await User.find({ role: 'Alumni' }).select('-password');
+        const requestedRole = req.query.role === 'Student' ? 'Student' : 'Alumni';
+        const currentUserId = req.user?.id || req.user?.userId || req.user?._id;
+
+        const query = { role: requestedRole };
+        if (currentUserId) {
+            query._id = { $ne: currentUserId };
+        }
+
+        const users = await User.find(query).select('-password');
 
         res.status(200).json({
             success: true,
-            count: alumni.length,
-            data: alumni
+            count: users.length,
+            data: users
         });
     } catch (error) {
-        console.error("Error fetching alumni:", error);
+        console.error("Error fetching users:", error);
         res.status(500).json({ success: false, message: 'Server error' });
     }
 };
