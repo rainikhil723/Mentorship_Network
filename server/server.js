@@ -1,21 +1,20 @@
 const express = require("express");
 const app = express();
-const mongoose = require("mongoose");
+const cors = require('cors');
+const connectDB = require('./config/db');
 
 // Middleware to parse incoming JSON data
+app.use(cors());
 app.use(express.json());
 require("dotenv").config(); // load environment variables from .env file
 
 const PORT = process.env.PORT || 5001;
 
-
-mongoose.connect(process.env.MONGO_URL)
-    .then(() => console.log("success"))
-    .catch((err) => console.error("failure😭", err));
-
+connectDB();
 
 app.use('/api/auth', require('./routes/authRoutes')); // route karta h regsiter route ko and merge with /api/auth/register
 app.use('/api/users', require('./routes/userRoutes'));
+app.use('/api/connections', require('./routes/connectionRoutes'));
 
 app.get('/api/test', (req, res) => {
     res.json({ 

@@ -1,0 +1,7 @@
+client/src/
+├── assets/         # Images, global CSS
+├── components/     # Reusable UI parts (Navbar, ProfileCard, ChatBubble)
+├── context/        # Global state (AuthContext to track logged-in user)
+├── pages/          # Full page views (Login, Dashboard, Search, Chat)
+├── services/       # Axios API calls (e.g., api.js to handle requests)
+└── App.jsx         # Where your React Router handles page navigation

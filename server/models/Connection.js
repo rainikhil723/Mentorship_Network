@@ -24,4 +24,4 @@ const ConnectionSchema = new mongoose.Schema({
     timestamps: true 
 });
 
-module.exports = mongoose.model('Connection', ConnectionSchema);
+module.exports = mongoose.model('Connection', ConnectionSchema); // connection  name ka collection create hoga in MongoDB, jisme student aur mentor ke references save honge
