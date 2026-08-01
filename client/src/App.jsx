@@ -5,6 +5,8 @@ import Register from '../pages/Register';
 import Dashboard from '../pages/Dashboard';
 import ConnectionsPage from '../pages/ConnectionsPage';
 import MessagesPage from '../pages/MessagesPage';
+import Profile from '../pages/Profile'; 
+import Navbar from '../components/Navbar'; 
 import { AuthProvider } from '../context/AuthContext'; 
 import ProtectedRoute from '../components/ProtectedRoute';
 
@@ -12,14 +14,16 @@ function App() {
   return (
     <AuthProvider> 
       <BrowserRouter>
-        <div style={{ padding: '10px', fontFamily: 'sans-serif' }}>
-          <h1>Mentorship Network 🚀</h1>
-          <hr />
-          
+        
+        <Navbar /> 
+        
+        <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
           <Routes>
             <Route path="/" element={<h2>Welcome Home! Go to /login or /register</h2>} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            
+            {/* Protected Routes */}
             <Route 
               path="/dashboard" 
               element={
@@ -28,6 +32,17 @@ function App() {
                 </ProtectedRoute>
               } 
             />
+            
+            
+            <Route 
+              path="/profile" 
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              } 
+            />
+
             <Route 
               path="/connections" 
               element={
@@ -45,7 +60,6 @@ function App() {
               } 
             />
           </Routes>
-          
         </div>
       </BrowserRouter>
     </AuthProvider>

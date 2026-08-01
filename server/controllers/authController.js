@@ -1,7 +1,6 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs'); 
-const jwt = require('jsonwebtoken'); // <--- 1. ADDED THIS: Library to generate digital passports (tokens)
-
+const jwt = require('jsonwebtoken');
 exports.registerUser = async (req, res) => {
     try {
         const { name, email, password, role, college, company, experience, location } = req.body;

@@ -1,12 +1,13 @@
 import axios from 'axios';
 
-// Backend ka base URL setup
+// NOTE: Apna port check kar lena (5000 ya 5001 jo bhi aapka backend chal raha ho)
+const API_URL = 'http://localhost:5001/api';
+
 const API = axios.create({
-  baseURL: 'http://localhost:5001/api',
+  baseURL: API_URL,
 });
 
-// Interceptor: Har outgoing request mein token automatic attach ho jayega
-//YE MIDDLEWARE KO TOKEN DEGA HAR REQUEST KE LIYE
+// Ye interceptor automatic token attach kar dega har request me
 API.interceptors.request.use((req) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -14,5 +15,10 @@ API.interceptors.request.use((req) => {
   }
   return req;
 });
+
+// Aapki Nayi APIs Profile aur AI ke liye
+export const getUserProfile = async () => API.get('/users/profile');
+export const updateUserProfile = async (userData) => API.put('/users/profile', userData);
+export const getAIAdvice = async (prompt) => API.post('/ai/advice', { prompt });
 
 export default API;

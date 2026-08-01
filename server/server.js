@@ -16,6 +16,7 @@ app.use('/api/auth', require('./routes/authRoutes')); // route karta h regsiter 
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/connections', require('./routes/connectionRoutes'));
 app.use('/api/messages', require('./routes/messageRoutes'));
+app.use('/api/ai', require('./routes/aiRoutes'));
 
 app.get('/api/test', (req, res) => {
     res.json({ 
