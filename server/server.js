@@ -15,6 +15,7 @@ connectDB();
 app.use('/api/auth', require('./routes/authRoutes')); // route karta h regsiter route ko and merge with /api/auth/register
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/connections', require('./routes/connectionRoutes'));
+app.use('/api/messages', require('./routes/messageRoutes'));
 
 app.get('/api/test', (req, res) => {
     res.json({ 

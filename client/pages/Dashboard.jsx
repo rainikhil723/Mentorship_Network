@@ -13,6 +13,7 @@ function Dashboard() {
   const [selectedRole, setSelectedRole] = useState('Alumni');
   const [error, setError] = useState('');
   const [actionMessage, setActionMessage] = useState('');
+  const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -31,8 +32,14 @@ function Dashboard() {
         if (profileRes.data?.user?.role === 'Alumni') {
           const requestsRes = await API.get('/connections/incoming');
           setIncomingRequests(requestsRes.data.data || []);
+          const pendingCount = (requestsRes.data.data || []).filter((req) => req.status === 'Pending').length;
+          setNotifications([
+            pendingCount > 0 ? `${pendingCount} new request${pendingCount > 1 ? 's' : ''} waiting` : 'No new requests',
+            'Open connections to chat with accepted matches'
+          ]);
         } else {
           setIncomingRequests([]);
+          setNotifications(['You can browse mentors and send connection requests', 'Accepted matches will appear in your connections panel']);
         }
 
       } catch (err) {
@@ -102,7 +109,19 @@ function Dashboard() {
       ) : null}
 
       {/* --- ROLE TOGGLE SECTION --- */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexWrap: 'wrap' }}>
+        <button
+          onClick={() => navigate('/connections')}
+          style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #28a745', backgroundColor: 'white', color: '#28a745', cursor: 'pointer' }}
+        >
+          My Connections
+        </button>
+        <button
+          onClick={() => navigate('/connections')}
+          style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #6c757d', backgroundColor: 'white', color: '#6c757d', cursor: 'pointer' }}
+        >
+          Conversations
+        </button>
         <button
           onClick={() => setSelectedRole('Student')}
           style={{
@@ -152,6 +171,15 @@ function Dashboard() {
           ))
         )}
 
+      </div>
+
+      <div style={{ marginTop: '25px', backgroundColor: '#f8f9fa', padding: '12px', borderRadius: '8px' }}>
+        <h3>Notifications</h3>
+        <ul>
+          {notifications.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
       </div>
 
       {userData?.role === 'Alumni' && (

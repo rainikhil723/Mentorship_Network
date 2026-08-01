@@ -66,6 +66,30 @@ exports.getIncomingRequests = async (req, res) => {
     }
 };
 
+exports.getMyConnections = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        const connections = await Connection.find({
+            $or: [{ student: userId }, { mentor: userId }],
+            status: 'Accepted'
+        })
+            .populate('student', 'name email role')
+            .populate('mentor', 'name email role')
+            .sort({ updatedAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: connections.length,
+            data: connections
+        });
+
+    } catch (error) {
+        console.error('Fetch My Connections Error:', error);
+        res.status(500).json({ success: false, message: 'Server error' });
+    }
+};
+
 // PUT: Alumni request ko Accept ya Reject karta hai
 exports.updateRequestStatus = async (req, res) => {
     try {
