@@ -52,7 +52,7 @@ exports.getIncomingRequests = async (req, res) => {
         // Database mein wo saari requests dhoondho jahan mentor ki ID is logged-in user ki ID ho
         // .populate() ka jaadu: Ye Student ki ID ko uske actual Name aur College se replace kar dega!
         const requests = await Connection.find({ mentor: mentorId })
-            .populate('student', 'name email college');
+            .populate('student', 'name email college role profilePicture profileImage bio skills company experience location');
 
         res.status(200).json({
             success: true,
@@ -74,8 +74,8 @@ exports.getMyConnections = async (req, res) => {
             $or: [{ student: userId }, { mentor: userId }],
             status: 'Accepted'
         })
-            .populate('student', 'name email role')
-            .populate('mentor', 'name email role')
+            .populate('student', 'name email role profilePicture profileImage bio skills company college experience location')
+            .populate('mentor', 'name email role profilePicture profileImage bio skills company college experience location')
             .sort({ updatedAt: -1 });
 
         res.status(200).json({

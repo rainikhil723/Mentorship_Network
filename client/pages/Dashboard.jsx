@@ -2,34 +2,33 @@ import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import API from '../services/api'; 
+import { UserAvatarSafe, isValidImage } from '../components/DashboardLayout';
+import UserProfileModal from '../components/UserProfileModal';
 
 function Dashboard() {
-  const { logout } = useContext(AuthContext);
+  const { userData } = useContext(AuthContext);
   const navigate = useNavigate();
   
-  const [userData, setUserData] = useState(null);
-  const [alumniList, setAlumniList] = useState([]);
   const [incomingRequests, setIncomingRequests] = useState([]);
-  const [selectedRole, setSelectedRole] = useState('Alumni');
+  const [connections, setConnections] = useState([]);
   const [error, setError] = useState('');
   const [actionMessage, setActionMessage] = useState('');
   const [notifications, setNotifications] = useState([]);
 
+  // Profile modal state
+  const [modalUser, setModalUser] = useState(null);
+  const [modalRequestId, setModalRequestId] = useState(null);
+  const [modalRequestStatus, setModalRequestStatus] = useState(null);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // 1. Apni Profile Fetch Karo
-        const profileRes = await API.get('/auth/profile');
-        setUserData(profileRes.data?.user || null);
+        // Fetch accepted connections count
+        const connectionsRes = await API.get('/connections/my');
+        setConnections(connectionsRes.data?.data || []);
 
-        // 2. Selected role ki list fetch karo
-        const alumniRes = await API.get('/users/alumni', {
-          params: { role: selectedRole }
-        });
-        setAlumniList(alumniRes.data.data || []);
-
-        // 3. Incoming requests fetch karo agar current user alumni hai
-        if (profileRes.data?.user?.role === 'Alumni') {
+        // Fetch incoming requests if user is Alumni
+        if (userData?.role === 'Alumni') {
           const requestsRes = await API.get('/connections/incoming');
           setIncomingRequests(requestsRes.data.data || []);
           const pendingCount = (requestsRes.data.data || []).filter((req) => req.status === 'Pending').length;
@@ -41,29 +40,14 @@ function Dashboard() {
           setIncomingRequests([]);
           setNotifications(['You can browse mentors and send connection requests', 'Accepted matches will appear in your connections panel']);
         }
-
       } catch (err) {
         console.error("Dashboard data fetch error:", err);
         setError('Failed to load data.');
       }
     };
 
-    fetchData();
-  }, [selectedRole]); 
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
-  const handleConnect = async (mentorId) => {
-    try {
-      const res = await API.post('/connections/request', { mentorId });
-      setActionMessage(res.data.message || 'Request sent successfully!');
-    } catch (err) {
-      setActionMessage(err.response?.data?.message || 'Failed to send request.');
-    }
-  };
+    if (userData) fetchData();
+  }, [userData]);
 
   const handleRequestAction = async (requestId, status) => {
     try {
@@ -74,138 +58,176 @@ function Dashboard() {
           request._id === requestId ? { ...request, status } : request
         )
       );
+      // Close modal after action
+      setModalUser(null);
+      setModalRequestId(null);
+      setModalRequestStatus(null);
     } catch (err) {
       setActionMessage(err.response?.data?.message || 'Failed to update request.');
     }
   };
 
+  const openRequestProfile = (request) => {
+    setModalUser(request.student);
+    setModalRequestId(request._id);
+    setModalRequestStatus(request.status);
+  };
+
+  const pendingRequests = incomingRequests.filter(r => r.status === 'Pending');
+
   return (
-    <div style={{ padding: '20px', maxWidth: '800px', margin: 'auto' }}>
-      
-      {/* --- HEADER SECTION --- */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2>Dashboard 🎉</h2>
-        <button 
-          onClick={handleLogout} 
-          style={{ padding: '8px 16px', backgroundColor: '#ff4d4d', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer' }}
-        >
-          Logout
-        </button>
-      </div>
-      <hr />
-
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      {actionMessage && <p style={{ color: '#007bff' }}>{actionMessage}</p>}
-
-      {/* --- PROFILE SECTION --- */}
-      {!userData && !error ? (
-        <p>Loading...</p>
-      ) : userData ? (
-        <div style={{ backgroundColor: '#f4f4f4', padding: '15px', borderRadius: '8px', marginBottom: '30px' }}>
-          <h3>Welcome, {userData.name}!</h3>
-          <p><strong>Role:</strong> {userData.role}</p>
-          <p><strong>Email:</strong> {userData.email}</p>
+    <div>
+      {error && <p style={{ color: 'var(--color-danger)', marginBottom: '16px' }}>{error}</p>}
+      {actionMessage && (
+        <div style={{ 
+          padding: '12px 18px', 
+          background: 'var(--color-primary-glow)', 
+          color: 'var(--color-primary)', 
+          borderRadius: 'var(--radius-md)', 
+          marginBottom: '16px',
+          fontSize: '0.875rem',
+          fontWeight: '500'
+        }}>
+          {actionMessage}
         </div>
-      ) : null}
+      )}
 
-      {/* --- ROLE TOGGLE SECTION --- */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexWrap: 'wrap' }}>
-        <button
-          onClick={() => navigate('/connections')}
-          style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #28a745', backgroundColor: 'white', color: '#28a745', cursor: 'pointer' }}
-        >
-          My Connections
-        </button>
-        <button
-          onClick={() => navigate('/connections')}
-          style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #6c757d', backgroundColor: 'white', color: '#6c757d', cursor: 'pointer' }}
-        >
-          Conversations
-        </button>
-        <button
-          onClick={() => setSelectedRole('Student')}
-          style={{
-            padding: '8px 12px',
-            borderRadius: '6px',
-            border: '1px solid #007bff',
-            backgroundColor: selectedRole === 'Student' ? '#007bff' : 'white',
-            color: selectedRole === 'Student' ? 'white' : '#007bff',
-            cursor: 'pointer'
-          }}
-        >
-          Students
-        </button>
-        <button
-          onClick={() => setSelectedRole('Alumni')}
-          style={{
-            padding: '8px 12px',
-            borderRadius: '6px',
-            border: '1px solid #007bff',
-            backgroundColor: selectedRole === 'Alumni' ? '#007bff' : 'white',
-            color: selectedRole === 'Alumni' ? 'white' : '#007bff',
-            cursor: 'pointer'
-          }}
-        >
-          Alumni
-        </button>
-      </div>
-
-      <h3>{selectedRole === 'Student' ? 'Available Students' : 'Available Mentors (Alumni)'} 🎓</h3>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '15px', marginTop: '15px' }}>
-        
-        {alumniList.length === 0 ? (
-          <p>No {selectedRole === 'Student' ? 'students' : 'alumni'} found in the network yet.</p>
-        ) : (
-          alumniList.map((alumni) => (
-            <div key={alumni._id} style={{ border: '1px solid #ccc', padding: '15px', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
-              <h4 style={{ margin: '0 0 10px 0' }}>{alumni.name}</h4>
-              <p style={{ margin: '5px 0' }}>🏢 {alumni.company || 'Company Not Provided'}</p>
-              <p style={{ margin: '5px 0' }}>⭐ {alumni.experience || 'Experience Not Provided'}</p>
-              <button
-                onClick={() => handleConnect(alumni._id)}
-                style={{ marginTop: '10px', padding: '5px 10px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', width: '100%' }}
-              >
-                Connect
-              </button>
-            </div>
-          ))
+      {/* ===== WELCOME BANNER ===== */}
+      <div className="dashboard-welcome animate-fade-in-up">
+        {userData?.profilePicture && isValidImage(userData.profilePicture) && (
+          <div className="blur-bg" style={{ backgroundImage: `url(${userData.profilePicture})` }} />
         )}
-
+        <div className="blur-overlay" />
+        <UserAvatarSafe user={userData} size="xl" />
+        <div className="welcome-text">
+          <h1>Welcome back, {userData?.name?.split(' ')[0] || 'User'}! 👋</h1>
+          <p>{userData?.bio || `${userData?.role || 'Member'} on the Mentorship Network`}</p>
+        </div>
       </div>
 
-      <div style={{ marginTop: '25px', backgroundColor: '#f8f9fa', padding: '12px', borderRadius: '8px' }}>
-        <h3>Notifications</h3>
-        <ul>
+      {/* ===== STATS GRID ===== */}
+      <div className="stats-grid">
+        <div className="stat-card animate-fade-in-up delay-1">
+          <div className="stat-icon primary">🤝</div>
+          <div>
+            <div className="stat-value">{connections.length}</div>
+            <div className="stat-label">Active Connections</div>
+          </div>
+        </div>
+        <div className="stat-card animate-fade-in-up delay-2">
+          <div className="stat-icon warning">⏳</div>
+          <div>
+            <div className="stat-value">{pendingRequests.length}</div>
+            <div className="stat-label">Pending Requests</div>
+          </div>
+        </div>
+        <div className="stat-card animate-fade-in-up delay-3">
+          <div className="stat-icon success">💬</div>
+          <div>
+            <div className="stat-value">{connections.length}</div>
+            <div className="stat-label">Conversations</div>
+          </div>
+        </div>
+        <div className="stat-card animate-fade-in-up delay-4">
+          <div className="stat-icon accent">🎯</div>
+          <div>
+            <div className="stat-value">{userData?.skills?.length || 0}</div>
+            <div className="stat-label">Skills Listed</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ===== QUICK ACTIONS ===== */}
+      <div className="dashboard-section">
+        <div className="dashboard-section-header">
+          <h3>⚡ Quick Actions</h3>
+        </div>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <button className="btn btn-primary" onClick={() => navigate('/explore')}>
+            🔍 Explore Mentors
+          </button>
+          <button className="btn btn-secondary" onClick={() => navigate('/connections')}>
+            🤝 My Connections
+          </button>
+          <button className="btn btn-secondary" onClick={() => navigate('/messaging')}>
+            💬 Messages
+          </button>
+          <button className="btn btn-secondary" onClick={() => navigate('/profile')}>
+            👤 Edit Profile
+          </button>
+        </div>
+      </div>
+
+      {/* ===== NOTIFICATIONS ===== */}
+      <div className="dashboard-section">
+        <div className="dashboard-section-header">
+          <h3>🔔 Notifications</h3>
+        </div>
+        <div className="notification-list">
           {notifications.map((item, index) => (
-            <li key={index}>{item}</li>
+            <div className="notification-item" key={index}>
+              <span className="notification-icon">📌</span>
+              <span className="notification-text">{item}</span>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
+      {/* ===== INCOMING REQUESTS (Alumni Only) ===== */}
       {userData?.role === 'Alumni' && (
-        <div style={{ marginTop: '30px' }}>
-          <h3>Incoming Requests</h3>
+        <div className="dashboard-section">
+          <div className="dashboard-section-header">
+            <h3>📥 Incoming Requests</h3>
+            {pendingRequests.length > 0 && (
+              <span className="pill pill-warning">{pendingRequests.length} pending</span>
+            )}
+          </div>
+          
           {incomingRequests.length === 0 ? (
-            <p>No incoming requests yet.</p>
+            <div className="empty-state" style={{ padding: '40px' }}>
+              <div className="empty-state-icon">📭</div>
+              <h3>No incoming requests yet</h3>
+              <p>When students send connection requests, they'll appear here.</p>
+            </div>
           ) : (
             incomingRequests.map((request) => (
-              <div key={request._id} style={{ border: '1px solid #ddd', padding: '10px', borderRadius: '6px', marginBottom: '10px' }}>
-                <strong>{request.student?.name || 'Student'}</strong>
-                <p>{request.message || 'No message provided.'}</p>
-                <p>Status: {request.status}</p>
+              <div 
+                className="request-card" 
+                key={request._id}
+              >
+                {/* Clickable area — opens profile modal */}
+                <div 
+                  style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, cursor: 'pointer', minWidth: 0 }}
+                  onClick={() => openRequestProfile(request)}
+                  title="View student's profile before deciding"
+                >
+                  <UserAvatarSafe user={request.student} size="lg" />
+                  <div className="request-info">
+                    <div className="name" style={{ transition: 'color 0.15s ease' }}>
+                      {request.student?.name || 'Student'}
+                      <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontWeight: 400, marginLeft: '8px' }}>
+                        — click to view profile
+                      </span>
+                    </div>
+                    <div className="message">{request.message || 'No message provided.'}</div>
+                    <span className={`pill ${request.status === 'Pending' ? 'pill-warning' : request.status === 'Accepted' ? 'pill-success' : 'pill-danger'}`} style={{ marginTop: '6px' }}>
+                      {request.status}
+                    </span>
+                  </div>
+                </div>
                 {request.status === 'Pending' && (
-                  <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                  <div className="request-actions">
                     <button
+                      className="btn btn-success btn-sm"
                       onClick={() => handleRequestAction(request._id, 'Accepted')}
-                      style={{ padding: '6px 10px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                     >
-                      Accept
+                      ✓ Accept
                     </button>
                     <button
+                      className="btn btn-danger btn-sm"
                       onClick={() => handleRequestAction(request._id, 'Rejected')}
-                      style={{ padding: '6px 10px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                     >
-                      Reject
+                      ✗ Reject
                     </button>
                   </div>
                 )}
@@ -215,6 +237,35 @@ function Dashboard() {
         </div>
       )}
 
+      {/* ===== PROFILE MODAL ===== */}
+      {modalUser && (
+        <UserProfileModal
+          user={modalUser}
+          onClose={() => { setModalUser(null); setModalRequestId(null); setModalRequestStatus(null); }}
+          actions={
+            modalRequestStatus === 'Pending' ? (
+              <>
+                <button 
+                  className="btn btn-success" 
+                  onClick={() => handleRequestAction(modalRequestId, 'Accepted')}
+                >
+                  ✓ Accept Request
+                </button>
+                <button 
+                  className="btn btn-danger" 
+                  onClick={() => handleRequestAction(modalRequestId, 'Rejected')}
+                >
+                  ✗ Reject
+                </button>
+              </>
+            ) : (
+              <button className="btn btn-secondary" onClick={() => { setModalUser(null); setModalRequestId(null); }}>
+                Close
+              </button>
+            )
+          }
+        />
+      )}
     </div>
   );
 }

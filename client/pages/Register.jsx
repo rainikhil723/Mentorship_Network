@@ -1,26 +1,27 @@
 import React, { useState } from 'react';
 import API from '../services/api';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 function Register() {
-  // Required fields (Zaruri)
+  // Required fields
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('Student');
   
-  // Extra fields (Optional in DB, but form mein ab available hain)
+  // Extra fields
   const [college, setCollege] = useState('');
   const [company, setCompany] = useState('');
   const [experience, setExperience] = useState('');
   const [location, setLocation] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
-      // Ab hum saara data backend ko bhej rahe hain
       const res = await API.post('/auth/register', { 
         name, 
         email, 
@@ -36,36 +37,128 @@ function Register() {
       navigate('/login');
     } catch (error) {
       alert(error.response?.data?.message || 'Registration failed!');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div style={{ padding: '20px', maxWidth: '400px', margin: 'auto' }}>
-      <h2>Create an Account</h2>
-      <form onSubmit={handleRegister}>
-        
-        {/* --- REQUIRED FIELDS --- */}
-        <h4>Basic Info (Required)</h4>
-        <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} required style={{ width: '100%', marginBottom: '10px' }}/>
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required style={{ width: '100%', marginBottom: '10px' }}/>
-        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', marginBottom: '10px' }}/>
-        
-        <select value={role} onChange={(e) => setRole(e.target.value)} style={{ width: '100%', marginBottom: '20px', padding: '5px' }}>
-          <option value="Student">Student</option>
-          <option value="Alumni">Alumni</option> 
-        </select>
+    <div className="auth-page">
+      <div className="auth-card" style={{ maxWidth: '480px' }}>
+        <div className="auth-logo">
+          <div className="auth-logo-icon">🎓</div>
+          <h1>Join MentorNet</h1>
+          <p className="auth-subtitle">Create your account and start your mentorship journey</p>
+        </div>
 
-        {/* --- EXTRA FIELDS --- */}
-        <h4>Professional Info (Optional)</h4>
-        <input type="text" placeholder="College Name (e.g. DTU)" value={college} onChange={(e) => setCollege(e.target.value)} style={{ width: '100%', marginBottom: '10px' }}/>
-        
-        {/* Agar role Alumni hai, tabhi Company aur Experience zyada sense banate hain, par hum sabko option de rahe hain */}
-        <input type="text" placeholder="Company (e.g. Microsoft)" value={company} onChange={(e) => setCompany(e.target.value)} style={{ width: '100%', marginBottom: '10px' }}/>
-        <input type="text" placeholder="Experience (e.g. 4 years)" value={experience} onChange={(e) => setExperience(e.target.value)} style={{ width: '100%', marginBottom: '10px' }}/>
-        <input type="text" placeholder="Location (e.g. New Delhi, India)" value={location} onChange={(e) => setLocation(e.target.value)} style={{ width: '100%', marginBottom: '20px' }}/>
+        <form onSubmit={handleRegister} className="auth-form">
+          {/* --- REQUIRED FIELDS --- */}
+          <p className="form-section-title">Basic Info</p>
 
-        <button type="submit" style={{ width: '100%', padding: '10px' }}>Register</button>
-      </form>
+          <div className="form-group">
+            <label>Full Name</label>
+            <input 
+              type="text" 
+              placeholder="John Doe" 
+              value={name} 
+              onChange={(e) => setName(e.target.value)} 
+              required 
+              className="input"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Email Address</label>
+            <input 
+              type="email" 
+              placeholder="you@example.com" 
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)} 
+              required 
+              className="input"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Password</label>
+            <input 
+              type="password" 
+              placeholder="••••••••" 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+              required 
+              className="input"
+            />
+          </div>
+          
+          <div className="form-group">
+            <label>I am a</label>
+            <select 
+              value={role} 
+              onChange={(e) => setRole(e.target.value)} 
+              className="select"
+            >
+              <option value="Student">Student</option>
+              <option value="Alumni">Alumni / Mentor</option> 
+            </select>
+          </div>
+
+          {/* --- EXTRA FIELDS --- */}
+          <p className="form-section-title">Professional Info (Optional)</p>
+
+          <div className="form-group">
+            <label>College / University</label>
+            <input 
+              type="text" 
+              placeholder="e.g. DTU, IIT Delhi" 
+              value={college} 
+              onChange={(e) => setCollege(e.target.value)} 
+              className="input"
+            />
+          </div>
+          
+          <div className="form-group">
+            <label>Company</label>
+            <input 
+              type="text" 
+              placeholder="e.g. Microsoft, Google" 
+              value={company} 
+              onChange={(e) => setCompany(e.target.value)} 
+              className="input"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Experience</label>
+            <input 
+              type="text" 
+              placeholder="e.g. 4 years" 
+              value={experience} 
+              onChange={(e) => setExperience(e.target.value)} 
+              className="input"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Location</label>
+            <input 
+              type="text" 
+              placeholder="e.g. New Delhi, India" 
+              value={location} 
+              onChange={(e) => setLocation(e.target.value)} 
+              className="input"
+            />
+          </div>
+
+          <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading}>
+            {loading ? 'Creating Account...' : 'Create Account →'}
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </div>
+      </div>
     </div>
   );
 }

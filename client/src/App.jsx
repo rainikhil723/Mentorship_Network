@@ -3,10 +3,11 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Dashboard from '../pages/Dashboard';
+import ExploreMentors from '../pages/ExploreMentors';
 import ConnectionsPage from '../pages/ConnectionsPage';
 import MessagesPage from '../pages/MessagesPage';
 import Profile from '../pages/Profile'; 
-import Navbar from '../components/Navbar'; 
+import DashboardLayout from '../components/DashboardLayout';
 import { AuthProvider } from '../context/AuthContext'; 
 import ProtectedRoute from '../components/ProtectedRoute';
 
@@ -14,53 +15,81 @@ function App() {
   return (
     <AuthProvider> 
       <BrowserRouter>
-        
-        <Navbar /> 
-        
-        <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-          <Routes>
-            <Route path="/" element={<h2>Welcome Home! Go to /login or /register</h2>} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            
-            {/* Protected Routes */}
-            <Route 
-              path="/dashboard" 
-              element={
-                <ProtectedRoute>
+        <Routes>
+          {/* Public Routes — No sidebar/topbar */}
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          
+          {/* Protected Routes — Wrapped in DashboardLayout */}
+          <Route 
+            path="/dashboard" 
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
                   <Dashboard />
-                </ProtectedRoute>
-              } 
-            />
-            
-            
-            <Route 
-              path="/profile" 
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              } 
-            />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } 
+          />
 
-            <Route 
-              path="/connections" 
-              element={
-                <ProtectedRoute>
+          <Route 
+            path="/explore" 
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <ExploreMentors />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } 
+          />
+          
+          <Route 
+            path="/profile" 
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <Profile />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path="/connections" 
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
                   <ConnectionsPage />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/messages/:connectionId" 
-              element={
-                <ProtectedRoute>
+                </DashboardLayout>
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Messaging — conversation list view */}
+          <Route 
+            path="/messaging" 
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
                   <MessagesPage />
-                </ProtectedRoute>
-              } 
-            />
-          </Routes>
-        </div>
+                </DashboardLayout>
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Messaging — direct link to a specific conversation */}
+          <Route 
+            path="/messages/:connectionId" 
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <MessagesPage />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } 
+          />
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
