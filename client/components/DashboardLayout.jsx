@@ -1,21 +1,19 @@
 import React, { useContext, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import MeshGradientBg from './MeshGradientBg';
 
 // Helper: Get the best available profile image, or a default placeholder
 export function getBestImage(user) {
   const defaultImage = "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
   
-  // Prefer profileImage if it's set and not the default
   if (user?.profileImage && !user.profileImage.includes('blank-profile-picture')) {
     return user.profileImage;
   }
-  // Then try profilePicture if it's set and not the default
   if (user?.profilePicture && !user.profilePicture.includes('blank-profile-picture')) {
     return user.profilePicture;
   }
   
-  // If neither is a custom image, return the default
   return defaultImage;
 }
 
@@ -60,12 +58,63 @@ export function UserAvatarSafe({ user, size = '' }) {
   );
 }
 
+/* ===== SVG Icons ===== */
+const Icons = {
+  dashboard: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+  ),
+  explore: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+    </svg>
+  ),
+  connections: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  ),
+  messaging: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  ),
+  profile: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </svg>
+  ),
+  logout: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+    </svg>
+  ),
+  search: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+  ),
+  bell: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </svg>
+  ),
+  chevronDown: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  ),
+};
+
 const navItems = [
-  { path: '/dashboard', icon: '📊', label: 'Dashboard' },
-  { path: '/explore', icon: '🔍', label: 'Explore Mentors' },
-  { path: '/connections', icon: '🤝', label: 'My Connections' },
-  { path: '/messaging', icon: '💬', label: 'Messaging' },
-  { path: '/profile', icon: '👤', label: 'My Profile' },
+  { path: '/dashboard', icon: Icons.dashboard, label: 'Dashboard' },
+  { path: '/explore', icon: Icons.explore, label: 'Explore Mentors' },
+  { path: '/connections', icon: Icons.connections, label: 'My Connections' },
+  { path: '/messaging', icon: Icons.messaging, label: 'Messaging' },
+  { path: '/profile', icon: Icons.profile, label: 'My Profile' },
 ];
 
 function DashboardLayout({ children }) {
@@ -80,10 +129,12 @@ function DashboardLayout({ children }) {
     navigate('/login');
   };
 
-  const pendingCount = 0; // Will be populated by Dashboard page
+  const pendingCount = 0;
 
   return (
     <div className="layout">
+      <MeshGradientBg />
+
       {/* ===== LEFT SIDEBAR ===== */}
       <aside className="sidebar">
         <div className="sidebar-logo">
@@ -107,7 +158,7 @@ function DashboardLayout({ children }) {
 
         <div className="sidebar-footer">
           <button className="sidebar-nav-item" onClick={handleLogout}>
-            <span className="nav-icon">🚪</span>
+            <span className="nav-icon">{Icons.logout}</span>
             Logout
           </button>
         </div>
@@ -116,7 +167,7 @@ function DashboardLayout({ children }) {
       {/* ===== TOP BAR ===== */}
       <header className="topbar">
         <div className="topbar-search">
-          <span className="search-icon">🔍</span>
+          <span className="search-icon">{Icons.search}</span>
           <input
             type="text"
             placeholder="Search mentors, skills, messages..."
@@ -127,7 +178,7 @@ function DashboardLayout({ children }) {
 
         <div className="topbar-actions">
           <button className="topbar-icon-btn" title="Notifications" onClick={() => navigate('/dashboard')}>
-            🔔
+            {Icons.bell}
             {pendingCount > 0 && <span className="badge">{pendingCount}</span>}
           </button>
 
@@ -144,19 +195,21 @@ function DashboardLayout({ children }) {
               <div className="role">{userData?.role || 'Member'}</div>
             </div>
             <UserAvatarSafe user={userData} size="md" />
-            <span className="topbar-dropdown-arrow">{dropdownOpen ? '▲' : '▼'}</span>
+            <span className="topbar-dropdown-arrow" style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'rotate(0)' }}>
+              {Icons.chevronDown}
+            </span>
 
             {dropdownOpen && (
               <div className="profile-dropdown">
                 <button className="profile-dropdown-item" onClick={() => navigate('/profile')}>
-                  <span>👤</span> My Profile
+                  <span>{Icons.profile}</span> My Profile
                 </button>
                 <button className="profile-dropdown-item" onClick={() => navigate('/connections')}>
-                  <span>🤝</span> Connections
+                  <span>{Icons.connections}</span> Connections
                 </button>
                 <div className="profile-dropdown-divider" />
                 <button className="profile-dropdown-item danger" onClick={handleLogout}>
-                  <span>🚪</span> Logout
+                  <span>{Icons.logout}</span> Logout
                 </button>
               </div>
             )}

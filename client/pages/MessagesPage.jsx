@@ -9,11 +9,9 @@ function MessagesPage() {
   const navigate = useNavigate();
   const { userData } = useContext(AuthContext);
 
-  // Conversation list state
   const [connections, setConnections] = useState([]);
   const [loadingConnections, setLoadingConnections] = useState(true);
 
-  // Active chat state
   const [messages, setMessages] = useState([]);
   const [activeConnection, setActiveConnection] = useState(null);
   const [text, setText] = useState('');
@@ -22,10 +20,8 @@ function MessagesPage() {
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [error, setError] = useState('');
 
-  // Search conversations
   const [convSearch, setConvSearch] = useState('');
 
-  // Fetch all connections for the sidebar
   useEffect(() => {
     const fetchConnections = async () => {
       try {
@@ -40,7 +36,6 @@ function MessagesPage() {
     fetchConnections();
   }, []);
 
-  // When connectionId changes (from URL or click), load messages
   useEffect(() => {
     if (!connectionId) {
       setMessages([]);
@@ -54,8 +49,6 @@ function MessagesPage() {
       try {
         const messagesRes = await API.get(`/messages/${connectionId}`);
         setMessages(messagesRes.data?.data || []);
-
-        // Find the active connection object
         const active = connections.find(c => c._id === connectionId);
         setActiveConnection(active || null);
       } catch (err) {
@@ -76,7 +69,6 @@ function MessagesPage() {
     return connection.student;
   };
 
-  // AI MAGIC FUNCTION 🚀
   const handleEnhanceMessage = async (e) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -112,7 +104,6 @@ function MessagesPage() {
     }
   };
 
-  // Filter conversations by search
   const filteredConnections = connections.filter(conn => {
     if (!convSearch.trim()) return true;
     const other = getOtherUser(conn);
@@ -121,7 +112,6 @@ function MessagesPage() {
 
   const otherUser = getOtherUser(activeConnection);
 
-  // Format time
   const formatTime = (dateStr) => {
     if (!dateStr) return '';
     const d = new Date(dateStr);
@@ -215,11 +205,11 @@ function MessagesPage() {
           {/* Chat Messages */}
           <div className="chat-messages">
             {error && (
-              <p style={{ color: 'var(--color-danger)', textAlign: 'center', fontSize: '0.85rem' }}>{error}</p>
+              <p style={{ color: 'var(--accent-red)', textAlign: 'center', fontSize: '0.85rem' }}>{error}</p>
             )}
             
             {loadingMessages ? (
-              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-muted)' }}>
+              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-tertiary)' }}>
                 Loading conversation...
               </div>
             ) : messages.length === 0 ? (
@@ -270,7 +260,6 @@ function MessagesPage() {
                 className="input"
               />
 
-              {/* ✨ AI Enhance Button */}
               <button 
                 type="button" 
                 onClick={handleEnhanceMessage}
@@ -280,7 +269,6 @@ function MessagesPage() {
                 {isEnhancing ? '✨...' : '✨ Enhance'}
               </button>
 
-              {/* Send Button */}
               <button 
                 type="submit" 
                 disabled={!text.trim()}

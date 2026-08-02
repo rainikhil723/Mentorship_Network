@@ -9,7 +9,7 @@ function ExploreMentors() {
   
   const [alumniList, setAlumniList] = useState([]);
   const [connectedIds, setConnectedIds] = useState(new Set());
-  const [sentRequestIds, setSentRequestIds] = useState(new Set()); // Track sent requests separately
+  const [sentRequestIds, setSentRequestIds] = useState(new Set());
   const [selectedRole, setSelectedRole] = useState('Alumni');
   const [selectedSkills, setSelectedSkills] = useState([]);
   const [industryFilter, setIndustryFilter] = useState('');
@@ -18,24 +18,19 @@ function ExploreMentors() {
   const [actionMessage, setActionMessage] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // All unique skills across mentors (for filter pills)
   const [allSkills, setAllSkills] = useState([]);
-
-  // Profile modal state
   const [modalUser, setModalUser] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // 1. Fetch users by role
         const alumniRes = await API.get('/users/alumni', {
           params: { role: selectedRole }
         });
         const users = alumniRes.data.data || [];
         setAlumniList(users);
 
-        // Collect all unique skills
         const skillSet = new Set();
         users.forEach(u => {
           (u.skills || []).forEach(s => {
@@ -44,7 +39,6 @@ function ExploreMentors() {
         });
         setAllSkills([...skillSet].sort());
 
-        // 2. Fetch connected IDs (Accepted connections only)
         const myRes = await API.get('/connections/my');
         const myConnections = myRes.data?.data || [];
 
@@ -54,26 +48,22 @@ function ExploreMentors() {
           if (c.mentor?._id) idSet.add(c.mentor._id);
         });
 
-        // 3. Fetch incoming requests (for pending status — only hide accepted)
         const pendingSet = new Set();
         try {
           const incomingRes = await API.get('/connections/incoming');
           const incoming = incomingRes.data?.data || [];
           incoming.forEach(c => {
-            // Only add to connected set if already accepted
             if (c.status === 'Accepted' && c.student?._id) {
               idSet.add(c.student._id);
             }
-            // Track pending requests separately so we show "Pending" on the button
             if (c.status === 'Pending' && c.student?._id) {
               pendingSet.add(c.student._id);
             }
           });
         } catch (e) {
-          // Non-critical — student users may not have incoming endpoint
+          // Non-critical
         }
 
-        // Remove self from the set
         if (userData?._id) idSet.delete(userData._id);
 
         setConnectedIds(idSet);
@@ -93,7 +83,6 @@ function ExploreMentors() {
     try {
       const res = await API.post('/connections/request', { mentorId });
       setActionMessage(res.data.message || 'Request sent successfully!');
-      // Mark as "sent" — DON'T remove from grid, just change the button
       setSentRequestIds(prev => new Set([...prev, mentorId]));
     } catch (err) {
       setActionMessage(err.response?.data?.message || 'Failed to send request.');
@@ -108,13 +97,8 @@ function ExploreMentors() {
     );
   };
 
-  // ===== SMART FILTERING =====
-  // 1. Exclude ONLY accepted/connected users (not pending)
-  // 2. Apply skill filters
-  // 3. Apply industry filter
-  // 4. Apply search query
   const filteredMentors = alumniList
-    .filter(mentor => !connectedIds.has(mentor._id)) // Exclude only accepted connections
+    .filter(mentor => !connectedIds.has(mentor._id))
     .filter(mentor => {
       if (selectedSkills.length === 0) return true;
       const mentorSkills = (mentor.skills || []).map(s => s.toLowerCase());
@@ -135,14 +119,12 @@ function ExploreMentors() {
       );
     });
 
-  // Count matching skills with current user
   const getMatchCount = (mentor) => {
     if (!userData?.skills?.length || !mentor?.skills?.length) return 0;
     const mySkills = new Set(userData.skills.map(s => s.toLowerCase()));
     return mentor.skills.filter(s => mySkills.has(s.toLowerCase())).length;
   };
 
-  // Check if request already sent to this mentor
   const isRequestSent = (mentorId) => sentRequestIds.has(mentorId);
 
   return (
@@ -150,26 +132,27 @@ function ExploreMentors() {
       {actionMessage && (
         <div style={{ 
           padding: '12px 18px', 
-          background: 'var(--color-primary-glow)', 
-          color: 'var(--color-primary)', 
+          background: 'var(--accent-blue-dim)', 
+          color: 'var(--accent-blue)', 
           borderRadius: 'var(--radius-md)', 
           marginBottom: '20px',
           fontSize: '0.875rem',
           fontWeight: '500',
+          border: '1px solid rgba(10, 132, 255, 0.15)',
           animation: 'fadeIn 0.3s ease'
         }}>
           {actionMessage}
         </div>
       )}
 
-      {error && <p style={{ color: 'var(--color-danger)', marginBottom: '16px' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--accent-red)', marginBottom: '16px' }}>{error}</p>}
 
       <div className="explore-layout">
         {/* ===== LEFT FILTER SIDEBAR ===== */}
         <div className="explore-filters">
           {/* Search */}
-          <div className="filter-card">
-            <h4>🔍 Search</h4>
+          <div className="filter-section">
+            <div className="filter-label">🔍 Search</div>
             <input
               type="text"
               className="input"
@@ -180,8 +163,8 @@ function ExploreMentors() {
           </div>
 
           {/* Role Toggle */}
-          <div className="filter-card">
-            <h4>👥 Role</h4>
+          <div className="filter-section">
+            <div className="filter-label">👥 Role</div>
             <div className="role-toggle">
               <button
                 className={selectedRole === 'Alumni' ? 'active' : ''}
@@ -199,8 +182,8 @@ function ExploreMentors() {
           </div>
 
           {/* Industry Filter */}
-          <div className="filter-card">
-            <h4>🏢 Industry</h4>
+          <div className="filter-section">
+            <div className="filter-label">🏢 Industry</div>
             <input
               type="text"
               className="input"
@@ -211,10 +194,10 @@ function ExploreMentors() {
           </div>
 
           {/* Skills Filter */}
-          <div className="filter-card">
-            <h4>🛠️ Skills</h4>
+          <div className="filter-section">
+            <div className="filter-label">🛠️ Skills</div>
             {allSkills.length === 0 ? (
-              <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>No skills found</p>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)' }}>No skills found</p>
             ) : (
               <div className="filter-pills">
                 {allSkills.slice(0, 20).map((skill) => (
@@ -253,7 +236,7 @@ function ExploreMentors() {
           {loading ? (
             <div className="mentor-grid">
               {[1, 2, 3, 4, 5, 6].map(i => (
-                <div key={i} className="mentor-card" style={{ opacity: 0.5 }}>
+                <div key={i} className="mentor-card" style={{ opacity: 0.5, cursor: 'default' }}>
                   <div className="skeleton" style={{ width: '50px', height: '50px', borderRadius: '50%', marginBottom: '12px' }} />
                   <div className="skeleton" style={{ width: '60%', height: '16px', marginBottom: '8px' }} />
                   <div className="skeleton" style={{ width: '40%', height: '12px', marginBottom: '16px' }} />
@@ -278,11 +261,7 @@ function ExploreMentors() {
                     className="mentor-card clickable"
                     onClick={() => setModalUser(mentor)}
                   >
-                    {/* Clickable header — opens profile modal */}
-                    <div 
-                      className="mentor-card-header"
-                      title="View full profile"
-                    >
+                    <div className="mentor-card-header" title="View full profile">
                       <UserAvatarSafe user={mentor} size="lg" />
                       <div className="mentor-card-info">
                         <h4>{mentor.name}</h4>
@@ -306,12 +285,12 @@ function ExploreMentors() {
                         <span className="pill" style={{ opacity: 0.6 }}>+{mentor.skills.length - 5}</span>
                       )}
                       {(!mentor.skills || mentor.skills.length === 0) && (
-                        <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>No skills listed</span>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)' }}>No skills listed</span>
                       )}
                     </div>
 
                     {mentor.experience && (
-                      <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '14px' }}>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', marginBottom: '14px' }}>
                         ⭐ {mentor.experience}
                       </p>
                     )}

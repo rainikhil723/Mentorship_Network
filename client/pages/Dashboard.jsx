@@ -23,11 +23,9 @@ function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch accepted connections count
         const connectionsRes = await API.get('/connections/my');
         setConnections(connectionsRes.data?.data || []);
 
-        // Fetch incoming requests if user is Alumni
         if (userData?.role === 'Alumni') {
           const requestsRes = await API.get('/connections/incoming');
           setIncomingRequests(requestsRes.data.data || []);
@@ -58,7 +56,6 @@ function Dashboard() {
           request._id === requestId ? { ...request, status } : request
         )
       );
-      // Close modal after action
       setModalUser(null);
       setModalRequestId(null);
       setModalRequestStatus(null);
@@ -77,16 +74,17 @@ function Dashboard() {
 
   return (
     <div>
-      {error && <p style={{ color: 'var(--color-danger)', marginBottom: '16px' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--accent-red)', marginBottom: '16px' }}>{error}</p>}
       {actionMessage && (
         <div style={{ 
           padding: '12px 18px', 
-          background: 'var(--color-primary-glow)', 
-          color: 'var(--color-primary)', 
+          background: 'var(--accent-blue-dim)', 
+          color: 'var(--accent-blue)', 
           borderRadius: 'var(--radius-md)', 
           marginBottom: '16px',
           fontSize: '0.875rem',
-          fontWeight: '500'
+          fontWeight: '500',
+          border: '1px solid rgba(10, 132, 255, 0.15)'
         }}>
           {actionMessage}
         </div>
@@ -195,7 +193,6 @@ function Dashboard() {
                 className="request-card" 
                 key={request._id}
               >
-                {/* Clickable area — opens profile modal */}
                 <div 
                   style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, cursor: 'pointer', minWidth: 0 }}
                   onClick={() => openRequestProfile(request)}
@@ -203,9 +200,9 @@ function Dashboard() {
                 >
                   <UserAvatarSafe user={request.student} size="lg" />
                   <div className="request-info">
-                    <div className="name" style={{ transition: 'color 0.15s ease' }}>
+                    <div className="name">
                       {request.student?.name || 'Student'}
-                      <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontWeight: 400, marginLeft: '8px' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 400, marginLeft: '8px' }}>
                         — click to view profile
                       </span>
                     </div>
