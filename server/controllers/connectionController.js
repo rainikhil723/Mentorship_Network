@@ -18,6 +18,20 @@ exports.sendRequest = async (req, res) => {
         // Check if a request already exists so they don't spam the mentor
         const existingRequest = await Connection.findOne({ student: studentId, mentor: mentorId });
         if (existingRequest) {
+            // If it was previously rejected, allow them to send it again
+            if (existingRequest.status === 'Rejected') {
+                existingRequest.status = 'Pending';
+                existingRequest.message = message || '';
+                await existingRequest.save();
+                
+                return res.status(200).json({
+                    success: true,
+                    message: 'Mentorship request sent successfully!',
+                    data: existingRequest
+                });
+            }
+            
+            // If it's already Pending or Accepted, prevent sending again
             return res.status(400).json({ success: false, message: 'You have already sent a request to this mentor.' });
         }
 
