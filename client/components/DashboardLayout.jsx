@@ -114,14 +114,18 @@ function DashboardLayout({ children }) {
       {/* ===== LEFT SIDEBAR ===== */}
       <nav className={`${isSidebarOpen ? 'flex' : 'hidden'} md:flex bg-background w-sidebar-width h-screen left-0 border-r border-outline-variant/40 flex-col py-unit fixed z-50`}>
         {/* Logo */}
-        <div className="px-5 py-3 flex items-center justify-between md:justify-start border-b border-outline-variant/30 mb-2">
+        {/* Logo */}
+        <div className="px-gutter  flex items-center justify-between md:justify-start  border-b border-outline-variant/30 ">
+          {/* Wrapper ko shrink-0 diya taaki ye chota na ho */}
           <div className="flex items-center shrink-0">
+            {/* Fix: Set exact height, prevent shrinking, and use object-contain */}
             <img
               src="/logo.png"
               alt="App Logo"
-              className="h-20 w-auto object-contain"
+              className="h-14 w-auto object-contain scale-150 origin-left mb-5"
             />
           </div>
+
           {/* Mobile Close Button */}
           <button
             className="md:hidden text-on-surface-variant p-2 -mr-2 cursor-pointer shrink-0"
@@ -145,8 +149,8 @@ function DashboardLayout({ children }) {
                 to={item.path}
                 onClick={() => setIsSidebarOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 ${isActive
-                    ? 'text-white bg-primary shadow-md scale-95'
-                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 hover:scale-95'
+                  ? 'text-white bg-primary shadow-md scale-95'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 hover:scale-95'
                   }`}
               >
                 <span
@@ -174,7 +178,7 @@ function DashboardLayout({ children }) {
       {/* ===== MAIN CONTENT AREA ===== */}
       <div className="flex-1 flex flex-col min-h-screen md:ml-sidebar-width bg-transparent w-full overflow-x-hidden">
         {/* ===== TOP BAR ===== */}
-        <header className="bg-surface/90 backdrop-blur-xl sticky top-0 z-30 border-b border-outline-variant/50 shadow-sm flex items-center px-4 md:px-gutter py-2 h-16 shrink-0">
+        <header className="bg-surface/90 backdrop-blur-xl sticky top-0 z-30 border-b border-outline-variant/50 shadow-sm flex items-center px-4 md:px-gutter py-4 h-20 shrink-0">
           {/* Mobile Hamburger */}
           <button
             className="md:hidden text-on-surface-variant hover:text-on-surface mr-4 cursor-pointer p-2 -ml-2"
