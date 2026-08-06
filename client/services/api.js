@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // NOTE: Apna port check kar lena (5000 ya 5001 jo bhi aapka backend chal raha ho)
-const API_URL = 'http://localhost:5001/api';
+const API_URL = 'https://sangat.onrender.com/api';
 
 const API = axios.create({
   baseURL: API_URL,
