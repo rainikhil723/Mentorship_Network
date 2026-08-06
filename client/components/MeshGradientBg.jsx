@@ -1,12 +1,14 @@
+// client/components/MeshGradientBg.jsx
 import React from 'react';
 
-/**
- * MeshGradientBg — Animated abstract mesh gradient background
- * Renders slow-moving radial gradient blobs on a dark canvas.
- * Use once per layout (DashboardLayout or auth pages).
- */
-function MeshGradientBg() {
-  return <div className="mesh-gradient-bg" aria-hidden="true" />;
-}
+const MeshGradientBg = () => {
+  return (
+    <div className="mesh-bg-container">
+      <div className="mesh-blob blob-1"></div>
+      <div className="mesh-blob blob-2"></div>
+      <div className="mesh-blob blob-3"></div>
+    </div>
+  );
+};
 
 export default MeshGradientBg;

@@ -128,34 +128,31 @@ function ExploreMentors() {
   const isRequestSent = (mentorId) => sentRequestIds.has(mentorId);
 
   return (
-    <div>
+    <div className="space-y-6">
       {actionMessage && (
-        <div style={{ 
-          padding: '12px 18px', 
-          background: 'var(--accent-blue-dim)', 
-          color: 'var(--accent-blue)', 
-          borderRadius: 'var(--radius-md)', 
-          marginBottom: '20px',
-          fontSize: '0.875rem',
-          fontWeight: '500',
-          border: '1px solid rgba(10, 132, 255, 0.15)',
-          animation: 'fadeIn 0.3s ease'
-        }}>
+        <div className="bg-primary-container/30 border border-primary/30 text-primary p-4 rounded-xl font-label-md transition-all">
           {actionMessage}
         </div>
       )}
 
-      {error && <p style={{ color: 'var(--accent-red)', marginBottom: '16px' }}>{error}</p>}
+      {error && (
+        <div className="bg-error-container/30 border border-error/30 text-error p-4 rounded-xl font-label-md">
+          {error}
+        </div>
+      )}
 
-      <div className="explore-layout">
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 items-start">
         {/* ===== LEFT FILTER SIDEBAR ===== */}
-        <div className="explore-filters">
+        <aside className="glass-card rounded-xl p-6 sticky top-[100px] space-y-6">
           {/* Search */}
-          <div className="filter-section">
-            <div className="filter-label">🔍 Search</div>
+          <div>
+            <h3 className="flex items-center gap-2 font-label-md text-xs text-on-surface-variant uppercase tracking-wider mb-3">
+              <span className="material-symbols-outlined text-sm">search</span>
+              Search
+            </h3>
             <input
               type="text"
-              className="input"
+              className="w-full bg-white/40 border border-white/60 rounded-lg py-2 px-3 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all text-sm"
               placeholder="Search by name, company..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -163,17 +160,28 @@ function ExploreMentors() {
           </div>
 
           {/* Role Toggle */}
-          <div className="filter-section">
-            <div className="filter-label">👥 Role</div>
-            <div className="role-toggle">
+          <div>
+            <h3 className="flex items-center gap-2 font-label-md text-xs text-on-surface-variant uppercase tracking-wider mb-3">
+              <span className="material-symbols-outlined text-sm">group</span>
+              Role
+            </h3>
+            <div className="flex p-1 bg-white/40 border border-white/60 rounded-lg shadow-sm">
               <button
-                className={selectedRole === 'Alumni' ? 'active' : ''}
+                className={`flex-1 py-1.5 rounded-md font-label-md text-sm transition-all cursor-pointer ${
+                  selectedRole === 'Alumni'
+                    ? 'bg-primary text-white shadow-sm font-semibold'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-white/40'
+                }`}
                 onClick={() => setSelectedRole('Alumni')}
               >
                 Alumni
               </button>
               <button
-                className={selectedRole === 'Student' ? 'active' : ''}
+                className={`flex-1 py-1.5 rounded-md font-label-md text-sm transition-all cursor-pointer ${
+                  selectedRole === 'Student'
+                    ? 'bg-primary text-white shadow-sm font-semibold'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-white/40'
+                }`}
                 onClick={() => setSelectedRole('Student')}
               >
                 Students
@@ -182,11 +190,14 @@ function ExploreMentors() {
           </div>
 
           {/* Industry Filter */}
-          <div className="filter-section">
-            <div className="filter-label">🏢 Industry</div>
+          <div>
+            <h3 className="flex items-center gap-2 font-label-md text-xs text-on-surface-variant uppercase tracking-wider mb-3">
+              <span className="material-symbols-outlined text-sm">business</span>
+              Industry
+            </h3>
             <input
               type="text"
-              className="input"
+              className="w-full bg-white/40 border border-white/60 rounded-lg py-2 px-3 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all text-sm"
               placeholder="e.g. Technology, Finance..."
               value={industryFilter}
               onChange={(e) => setIndustryFilter(e.target.value)}
@@ -194,123 +205,150 @@ function ExploreMentors() {
           </div>
 
           {/* Skills Filter */}
-          <div className="filter-section">
-            <div className="filter-label">🛠️ Skills</div>
+          <div>
+            <h3 className="flex items-center gap-2 font-label-md text-xs text-on-surface-variant uppercase tracking-wider mb-3">
+              <span className="material-symbols-outlined text-sm">build</span>
+              Skills
+            </h3>
             {allSkills.length === 0 ? (
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)' }}>No skills found</p>
+              <p className="text-xs text-on-surface-variant font-label-md">No skills found</p>
             ) : (
-              <div className="filter-pills">
-                {allSkills.slice(0, 20).map((skill) => (
-                  <span
-                    key={skill}
-                    className={`pill ${selectedSkills.includes(skill) ? 'pill-active' : ''}`}
-                    onClick={() => toggleSkill(skill)}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    {skill}
-                  </span>
-                ))}
+              <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
+                {allSkills.slice(0, 25).map((skill) => {
+                  const isSelected = selectedSkills.includes(skill);
+                  return (
+                    <button
+                      key={skill}
+                      className={`text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-primary text-white border-primary shadow-xs font-semibold'
+                          : 'bg-white/50 border-white/80 text-on-surface-variant hover:bg-white/80'
+                      }`}
+                      onClick={() => toggleSkill(skill)}
+                    >
+                      {skill}
+                    </button>
+                  );
+                })}
               </div>
             )}
             {selectedSkills.length > 0 && (
-              <button 
-                className="btn btn-ghost btn-sm" 
-                style={{ marginTop: '10px', fontSize: '0.75rem' }}
+              <button
+                className="mt-3 text-xs text-primary hover:underline cursor-pointer font-medium"
                 onClick={() => setSelectedSkills([])}
               >
-                Clear filters
+                Clear skill filters
               </button>
             )}
           </div>
-        </div>
+        </aside>
 
-        {/* ===== RESULTS GRID ===== */}
-        <div className="explore-results">
-          <div className="explore-results-header">
-            <h2>
-              {selectedRole === 'Student' ? '🎓 Available Students' : '🎓 Available Mentors'}
-              <span className="results-count">({filteredMentors.length} found)</span>
+        {/* ===== RESULTS CANVAS ===== */}
+        <div className="flex flex-col gap-6">
+          <header className="flex items-baseline gap-4 mb-2">
+            <h2 className="font-headline-lg text-2xl font-semibold text-on-background flex items-center gap-3">
+              <span>{selectedRole === 'Student' ? '🎓 Available Students' : '🎓 Available Mentors'}</span>
             </h2>
-          </div>
+            <span className="font-label-md text-sm text-on-surface-variant">({filteredMentors.length} found)</span>
+          </header>
 
           {loading ? (
-            <div className="mentor-grid">
-              {[1, 2, 3, 4, 5, 6].map(i => (
-                <div key={i} className="mentor-card" style={{ opacity: 0.5, cursor: 'default' }}>
-                  <div className="skeleton" style={{ width: '50px', height: '50px', borderRadius: '50%', marginBottom: '12px' }} />
-                  <div className="skeleton" style={{ width: '60%', height: '16px', marginBottom: '8px' }} />
-                  <div className="skeleton" style={{ width: '40%', height: '12px', marginBottom: '16px' }} />
-                  <div className="skeleton" style={{ width: '100%', height: '36px' }} />
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="glass-card rounded-xl p-6 flex flex-col gap-4 animate-pulse">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-full bg-white/60" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-4 bg-white/60 rounded w-1/2" />
+                      <div className="h-3 bg-white/40 rounded w-1/3" />
+                    </div>
+                  </div>
+                  <div className="h-10 bg-white/40 rounded-lg mt-auto" />
                 </div>
               ))}
             </div>
           ) : filteredMentors.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">🔍</div>
-              <h3>No mentors found</h3>
-              <p>Try adjusting your filters or search query</p>
+            <div className="glass-card rounded-xl p-12 text-center text-on-surface-variant">
+              <span className="material-symbols-outlined text-4xl block mb-2 opacity-50">search_off</span>
+              <h3 className="font-headline-md text-lg font-semibold mb-1">No mentors found</h3>
+              <p className="text-sm">Try adjusting your filters or search query</p>
             </div>
           ) : (
-            <div className="mentor-grid">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {filteredMentors.map((mentor) => {
                 const matchCount = getMatchCount(mentor);
                 const alreadySent = isRequestSent(mentor._id);
                 return (
-                  <div 
-                    key={mentor._id} 
-                    className="mentor-card clickable"
+                  <article
+                    key={mentor._id}
+                    className="glass-card rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 hover:shadow-lg cursor-pointer"
                     onClick={() => setModalUser(mentor)}
                   >
-                    <div className="mentor-card-header" title="View full profile">
+                    <div className="flex items-start gap-4">
                       <UserAvatarSafe user={mentor} size="lg" />
-                      <div className="mentor-card-info">
-                        <h4>{mentor.name}</h4>
-                        <span className="role-text">
+                      <div className="flex-1">
+                        <h3 className="font-headline-md text-lg font-semibold text-on-surface m-0 hover:text-primary transition-colors">
+                          {mentor.name}
+                        </h3>
+                        <p className="font-body-md text-sm text-on-surface-variant">
                           {mentor.company ? `${mentor.role} at ${mentor.company}` : mentor.role}
-                        </span>
+                        </p>
                       </div>
                     </div>
 
                     {matchCount > 0 && (
-                      <div className="mentor-card-match">
+                      <div className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-emerald-100/80 text-emerald-800 font-medium w-fit border border-emerald-300">
                         ✨ {matchCount} skill{matchCount > 1 ? 's' : ''} in common
                       </div>
                     )}
 
-                    <div className="mentor-card-skills">
-                      {(mentor.skills || []).slice(0, 5).map((skill, i) => (
-                        <span key={i} className="pill">{skill}</span>
-                      ))}
-                      {(mentor.skills || []).length > 5 && (
-                        <span className="pill" style={{ opacity: 0.6 }}>+{mentor.skills.length - 5}</span>
-                      )}
-                      {(!mentor.skills || mentor.skills.length === 0) && (
-                        <span style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)' }}>No skills listed</span>
+                    <div className="flex-1 py-1">
+                      <div className="flex flex-wrap gap-1.5 mb-2">
+                        {(mentor.skills || []).slice(0, 5).map((skill, i) => (
+                          <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-white/60 border border-white/80 text-on-surface font-medium">
+                            {skill}
+                          </span>
+                        ))}
+                        {(mentor.skills || []).length > 5 && (
+                          <span className="text-xs px-2 py-1 rounded-full bg-white/40 border border-white/60 text-on-surface-variant opacity-80">
+                            +{mentor.skills.length - 5}
+                          </span>
+                        )}
+                        {(!mentor.skills || mentor.skills.length === 0) && (
+                          <span className="text-xs text-on-surface-variant italic">No skills listed</span>
+                        )}
+                      </div>
+
+                      {mentor.experience && (
+                        <p className="text-xs text-on-surface-variant flex items-center gap-1 mt-2">
+                          <span className="material-symbols-outlined text-sm text-amber-500">star</span>
+                          <span>{mentor.experience}</span>
+                        </p>
                       )}
                     </div>
 
-                    {mentor.experience && (
-                      <p style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', marginBottom: '14px' }}>
-                        ⭐ {mentor.experience}
-                      </p>
-                    )}
-
                     {alreadySent ? (
-                      <button className="btn btn-sent btn-block" disabled onClick={(e) => e.stopPropagation()}>
-                        ✓ Request Sent
+                      <button
+                        className="w-full bg-emerald-600/20 text-emerald-800 font-label-md text-sm py-3 px-4 rounded-lg flex items-center justify-center gap-2 cursor-default border border-emerald-500/30"
+                        disabled
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="material-symbols-outlined text-base">check</span>
+                        Request Sent
                       </button>
                     ) : (
                       <button
-                        className="btn btn-primary btn-block"
+                        className="w-full bg-primary text-white font-label-md text-sm py-3 px-4 rounded-lg flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors mt-auto shadow-sm border border-primary/50 cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleConnect(mentor._id);
                         }}
                       >
-                        🤝 Send Connection Request
+                        <span className="material-symbols-outlined text-base">handshake</span>
+                        Send Connection Request
                       </button>
                     )}
-                  </div>
+                  </article>
                 );
               })}
             </div>
@@ -326,19 +364,25 @@ function ExploreMentors() {
           actions={
             <>
               {isRequestSent(modalUser._id) ? (
-                <button className="btn btn-sent" disabled>✓ Request Sent</button>
+                <button className="bg-emerald-100 text-emerald-800 px-5 py-2.5 rounded-xl font-label-md cursor-default" disabled>
+                  ✓ Request Sent
+                </button>
               ) : (
-                <button 
-                  className="btn btn-primary" 
+                <button
+                  className="bg-primary text-white px-5 py-2.5 rounded-xl font-label-md hover:bg-primary/90 transition-colors cursor-pointer flex items-center gap-2"
                   onClick={() => {
                     handleConnect(modalUser._id);
                     setModalUser(null);
                   }}
                 >
-                  🤝 Send Connection Request
+                  <span className="material-symbols-outlined text-base">handshake</span>
+                  Send Connection Request
                 </button>
               )}
-              <button className="btn btn-secondary" onClick={() => setModalUser(null)}>
+              <button
+                className="bg-white/60 border border-white/80 px-5 py-2.5 rounded-xl font-label-md hover:bg-white/80 transition-colors cursor-pointer"
+                onClick={() => setModalUser(null)}
+              >
                 Close
               </button>
             </>

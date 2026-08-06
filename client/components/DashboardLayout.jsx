@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import MeshGradientBg from './MeshGradientBg';
 
 // Helper: Get the best available profile image, or a default placeholder
 export function getBestImage(user) {
@@ -58,63 +57,12 @@ export function UserAvatarSafe({ user, size = '' }) {
   );
 }
 
-/* ===== SVG Icons ===== */
-const Icons = {
-  dashboard: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
-      <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
-    </svg>
-  ),
-  explore: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-    </svg>
-  ),
-  connections: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-    </svg>
-  ),
-  messaging: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-    </svg>
-  ),
-  profile: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-    </svg>
-  ),
-  logout: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-    </svg>
-  ),
-  search: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-    </svg>
-  ),
-  bell: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-    </svg>
-  ),
-  chevronDown: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="6 9 12 15 18 9"/>
-    </svg>
-  ),
-};
-
 const navItems = [
-  { path: '/dashboard', icon: Icons.dashboard, label: 'Dashboard' },
-  { path: '/explore', icon: Icons.explore, label: 'Explore Mentors' },
-  { path: '/connections', icon: Icons.connections, label: 'My Connections' },
-  { path: '/messaging', icon: Icons.messaging, label: 'Messaging' },
-  { path: '/profile', icon: Icons.profile, label: 'My Profile' },
+  { path: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
+  { path: '/explore', icon: 'explore', label: 'Explore Mentors' },
+  { path: '/connections', icon: 'groups', label: 'My Connections' },
+  { path: '/messaging', icon: 'chat', label: 'Messaging' },
+  { path: '/profile', icon: 'person', label: 'My Profile' },
 ];
 
 function DashboardLayout({ children }) {
@@ -129,98 +77,137 @@ function DashboardLayout({ children }) {
     navigate('/login');
   };
 
-  const pendingCount = 0;
-
   return (
-    <div className="layout">
-      <MeshGradientBg />
-
+    <div className="bg-background text-on-background font-body-md min-h-screen flex">
       {/* ===== LEFT SIDEBAR ===== */}
-      <aside className="sidebar">
-        <div className="sidebar-logo">
-          <div className="sidebar-logo-icon">🎓</div>
-          <h2>MentorNet</h2>
-        </div>
-
-        <nav className="sidebar-nav">
-          <div className="sidebar-nav-section">Main Menu</div>
-          {navItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`sidebar-nav-item ${location.pathname.startsWith(item.path) ? 'active' : ''}`}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="sidebar-footer">
-          <button className="sidebar-nav-item" onClick={handleLogout}>
-            <span className="nav-icon">{Icons.logout}</span>
-            Logout
-          </button>
-        </div>
-      </aside>
-
-      {/* ===== TOP BAR ===== */}
-      <header className="topbar">
-        <div className="topbar-search">
-          <span className="search-icon">{Icons.search}</span>
-          <input
-            type="text"
-            placeholder="Search mentors, skills, messages..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        <div className="topbar-actions">
-          <button className="topbar-icon-btn" title="Notifications" onClick={() => navigate('/dashboard')}>
-            {Icons.bell}
-            {pendingCount > 0 && <span className="badge">{pendingCount}</span>}
-          </button>
-
-          <div className="topbar-divider" />
-
-          <div
-            className="topbar-profile"
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            onBlur={() => setTimeout(() => setDropdownOpen(false), 200)}
-            tabIndex={0}
-          >
-            <div className="topbar-profile-info">
-              <div className="name">{userData?.name || 'User'}</div>
-              <div className="role">{userData?.role || 'Member'}</div>
-            </div>
-            <UserAvatarSafe user={userData} size="md" />
-            <span className="topbar-dropdown-arrow" style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'rotate(0)' }}>
-              {Icons.chevronDown}
-            </span>
-
-            {dropdownOpen && (
-              <div className="profile-dropdown">
-                <button className="profile-dropdown-item" onClick={() => navigate('/profile')}>
-                  <span>{Icons.profile}</span> My Profile
-                </button>
-                <button className="profile-dropdown-item" onClick={() => navigate('/connections')}>
-                  <span>{Icons.connections}</span> Connections
-                </button>
-                <div className="profile-dropdown-divider" />
-                <button className="profile-dropdown-item danger" onClick={handleLogout}>
-                  <span>{Icons.logout}</span> Logout
-                </button>
-              </div>
-            )}
+      <nav className="hidden md:flex bg-background w-sidebar-width h-screen left-0 border-r border-outline-variant/40 flex-col py-unit fixed z-50">
+        {/* Logo */}
+        <div className="px-gutter py-6 flex items-center gap-3 border-b border-outline-variant/30 mb-6">
+          <div className="w-10 h-10 rounded-[14px] bg-primary-container flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-on-primary-container" style={{ fontVariationSettings: "'FILL' 1" }}>school</span>
+          </div>
+          <div>
+            <h1 className="font-headline-md text-headline-md font-bold text-on-background">MentorNet</h1>
           </div>
         </div>
-      </header>
 
-      {/* ===== MAIN CONTENT ===== */}
-      <main className="main-content">
-        {children}
-      </main>
+        {/* Menu Label */}
+        <div className="px-4 mb-4">
+          <span className="text-caption font-caption text-on-surface-variant uppercase tracking-wider pl-4">Main Menu</span>
+        </div>
+
+        {/* Nav Items */}
+        <div className="flex flex-col gap-1 px-4 flex-1">
+          {navItems.map((item) => {
+            const isActive = location.pathname.startsWith(item.path);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 ${
+                  isActive
+                    ? 'text-white bg-primary shadow-md scale-95'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 hover:scale-95'
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined"
+                  style={isActive ? { fontVariationSettings: "'FILL' 1" } : {}}
+                >{item.icon}</span>
+                <span className={`font-label-md text-label-md ${isActive ? 'font-bold' : ''}`}>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Logout */}
+        <div className="px-4 mt-auto pt-4 border-t border-outline-variant/30">
+          <button
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-error hover:bg-error/10 transition-colors duration-200 cursor-pointer"
+            onClick={handleLogout}
+          >
+            <span className="material-symbols-outlined">logout</span>
+            <span className="font-label-md text-label-md">Logout</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* ===== MAIN CONTENT AREA ===== */}
+      <div className="flex-1 flex flex-col min-h-screen md:ml-sidebar-width bg-gradient-to-br from-surface-container-lowest via-primary/10 to-surface-container">
+        {/* ===== TOP BAR ===== */}
+        <header className="bg-surface/60 backdrop-blur-xl sticky top-0 z-40 border-b border-outline-variant/40 flex justify-between items-center px-gutter py-4 h-20 shrink-0">
+          {/* Search */}
+          <div className="hidden md:flex flex-1 max-w-md relative group">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors">search</span>
+            <input
+              type="text"
+              className="w-full bg-surface-container/60 backdrop-blur-md border border-outline-variant/50 rounded-full py-2.5 pl-10 pr-4 text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container/50 transition-all text-sm"
+              placeholder="Search mentors, skills, messages..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center gap-6 ml-auto">
+            <button
+              className="text-on-surface-variant hover:text-primary transition-colors relative cursor-pointer"
+              title="Notifications"
+              onClick={() => navigate('/dashboard')}
+            >
+              <span className="material-symbols-outlined">notifications</span>
+              <span className="absolute top-0 right-0 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+            </button>
+
+            <div
+              className="flex items-center gap-3 pl-6 border-l border-outline-variant/30 cursor-pointer group relative"
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+              onBlur={() => setTimeout(() => setDropdownOpen(false), 200)}
+              tabIndex={0}
+            >
+              <div className="text-right hidden sm:block group-hover:opacity-80 transition-opacity">
+                <p className="font-label-md text-label-md text-on-surface font-bold">{userData?.name || 'User'}</p>
+                <p className="text-[11px] text-on-surface-variant capitalize">{userData?.role || 'Member'}</p>
+              </div>
+              <img
+                src={getBestImage(userData)}
+                alt={userData?.name || 'User'}
+                className="w-10 h-10 rounded-full border border-outline-variant/50 object-cover"
+                onError={(e) => { e.target.src = "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"; }}
+              />
+              <span className="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+
+              {dropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-surface backdrop-blur-xl rounded-2xl shadow-xl border border-outline-variant/40 py-2 z-50 text-left">
+                  <button
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface hover:bg-surface-variant/50 transition-colors cursor-pointer"
+                    onClick={() => navigate('/profile')}
+                  >
+                    <span className="material-symbols-outlined text-base">person</span> My Profile
+                  </button>
+                  <button
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface hover:bg-surface-variant/50 transition-colors cursor-pointer"
+                    onClick={() => navigate('/connections')}
+                  >
+                    <span className="material-symbols-outlined text-base">groups</span> Connections
+                  </button>
+                  <div className="my-1 border-t border-outline-variant/30" />
+                  <button
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-error hover:bg-error/10 transition-colors cursor-pointer"
+                    onClick={handleLogout}
+                  >
+                    <span className="material-symbols-outlined text-base">logout</span> Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* ===== MAIN CONTENT ===== */}
+        <div className="p-6 md:p-10 max-w-container-max w-full mx-auto space-y-12 pb-24 flex-1">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

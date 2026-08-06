@@ -2,11 +2,16 @@ const express = require("express");
 const app = express();
 const cors = require('cors');
 const connectDB = require('./config/db');
+const { Server } = require("socket.io");
+const http = require("http");
+
+const socketHandler = require('./sockets/socket');
 
 // Middleware to parse incoming JSON data
 app.use(cors());
 app.use(express.json());
 require("dotenv").config(); // load environment variables from .env file
+
 
 const PORT = process.env.PORT || 5001;
 
@@ -24,6 +29,15 @@ app.get('/api/test', (req, res) => {
         message: "Hello World! Your Mentorship API is running." 
     });
 });
-app.listen(PORT, () => {
+
+const server = http.createServer(app);
+const io = new Server(server, {
+    cors: {
+        origin: "http://localhost:5173", 
+        methods: ["GET", "POST"]
+    }
+});
+socketHandler(io);
+server.listen(PORT, () => {
     console.log(`Server is successfully running on http://localhost:${PORT}`);
 });

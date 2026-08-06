@@ -1,37 +1,18 @@
+// client/components/LiquidGlassCard.jsx
 import React from 'react';
 
-/**
- * LiquidGlassCard — Reusable Apple Liquid Glass container
- *
- * Props:
- * - hover: boolean — enable scale-up hover animation (default true)
- * - glow: boolean — accent glow on hover
- * - className: string — additional CSS classes
- * - style: object — inline styles
- * - onClick: function — click handler
- * - children: ReactNode
- */
-function LiquidGlassCard({
-  children,
-  hover = true,
-  glow = false,
-  className = '',
-  style,
-  onClick,
-  ...rest
-}) {
-  const classes = [
-    'glass-card',
-    hover && 'glass-card--hover',
-    glow && 'glass-card--glow',
-    className,
-  ].filter(Boolean).join(' ');
-
+const LiquidGlassCard = ({ children, style, className = '' }) => {
   return (
-    <div className={classes} style={style} onClick={onClick} {...rest}>
+    <div 
+      className={`liquid-glass-card ${className}`} 
+      style={{
+        padding: '24px',
+        ...style
+      }}
+    >
       {children}
     </div>
   );
-}
+};
 
 export default LiquidGlassCard;

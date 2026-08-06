@@ -73,166 +73,222 @@ function Dashboard() {
   const pendingRequests = incomingRequests.filter(r => r.status === 'Pending');
 
   return (
-    <div>
-      {error && <p style={{ color: 'var(--accent-red)', marginBottom: '16px' }}>{error}</p>}
+    <div className="space-y-12">
+      {error && (
+        <div className="bg-error-container/30 border border-error/30 text-error p-4 rounded-xl font-label-md">
+          {error}
+        </div>
+      )}
       {actionMessage && (
-        <div style={{ 
-          padding: '12px 18px', 
-          background: 'var(--accent-blue-dim)', 
-          color: 'var(--accent-blue)', 
-          borderRadius: 'var(--radius-md)', 
-          marginBottom: '16px',
-          fontSize: '0.875rem',
-          fontWeight: '500',
-          border: '1px solid rgba(10, 132, 255, 0.15)'
-        }}>
+        <div className="bg-primary-container/30 border border-primary/30 text-primary p-4 rounded-xl font-label-md">
           {actionMessage}
         </div>
       )}
 
       {/* ===== WELCOME BANNER ===== */}
-      <div className="dashboard-welcome animate-fade-in-up">
-        {userData?.profilePicture && isValidImage(userData.profilePicture) && (
-          <div className="blur-bg" style={{ backgroundImage: `url(${userData.profilePicture})` }} />
-        )}
-        <div className="blur-overlay" />
-        <UserAvatarSafe user={userData} size="xl" />
-        <div className="welcome-text">
-          <h1>Welcome back, {userData?.name?.split(' ')[0] || 'User'}! 👋</h1>
-          <p>{userData?.bio || `${userData?.role || 'Member'} on the Mentorship Network`}</p>
+      <section className="relative rounded-3xl overflow-hidden heavy-glass-card p-10">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+        <div className="relative z-10 flex flex-col md:flex-row gap-10 items-start md:items-center">
+          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white/80 shadow-xl shrink-0 relative">
+            <img
+              src={userData?.profileImage || userData?.profilePicture || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"}
+              alt={userData?.name || 'User'}
+              className="w-full h-full object-cover"
+              onError={(e) => { e.target.src = "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"; }}
+            />
+          </div>
+          <div className="flex-1">
+            <h1 className="font-headline-lg text-[32px] text-on-background mb-4 flex items-center gap-3">
+              Welcome back, {userData?.name?.split(' ')[0] || 'User'}! <span className="text-3xl">👋</span>
+            </h1>
+            <p className="font-body-md text-on-surface-variant max-w-4xl leading-relaxed text-lg">
+              {userData?.bio || `${userData?.role || 'Member'} on the Mentorship Network. Connect, share knowledge, and grow together.`}
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* ===== STATS GRID ===== */}
-      <div className="stats-grid">
-        <div className="stat-card animate-fade-in-up delay-1">
-          <div className="stat-icon primary">🤝</div>
+      {/* ===== METRICS GRID ===== */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="heavy-glass-card rounded-2xl p-8 flex items-center gap-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white/30">
+          <div className="w-14 h-14 rounded-2xl bg-white/60 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm border border-white/80">
+            <span className="material-symbols-outlined text-[28px]">handshake</span>
+          </div>
           <div>
-            <div className="stat-value">{connections.length}</div>
-            <div className="stat-label">Active Connections</div>
+            <div className="font-display-lg text-[40px] font-bold leading-tight mb-1 text-on-background">{connections.length}</div>
+            <div className="font-label-md text-on-surface-variant uppercase tracking-widest text-xs">Active Connections</div>
           </div>
         </div>
-        <div className="stat-card animate-fade-in-up delay-2">
-          <div className="stat-icon warning">⏳</div>
+
+        <div className="heavy-glass-card rounded-2xl p-8 flex items-center gap-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white/30">
+          <div className="w-14 h-14 rounded-2xl bg-white/40 backdrop-blur-sm flex items-center justify-center text-on-surface-variant shadow-sm border border-white/60">
+            <span className="material-symbols-outlined text-[28px]">hourglass_empty</span>
+          </div>
           <div>
-            <div className="stat-value">{pendingRequests.length}</div>
-            <div className="stat-label">Pending Requests</div>
+            <div className="font-display-lg text-[40px] font-bold leading-tight mb-1 text-on-surface-variant">{pendingRequests.length}</div>
+            <div className="font-label-md text-on-surface-variant uppercase tracking-widest text-xs">Pending Requests</div>
           </div>
         </div>
-        <div className="stat-card animate-fade-in-up delay-3">
-          <div className="stat-icon success">💬</div>
+
+        <div className="heavy-glass-card rounded-2xl p-8 flex items-center gap-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white/30">
+          <div className="w-14 h-14 rounded-2xl bg-white/60 backdrop-blur-sm flex items-center justify-center text-secondary shadow-sm border border-white/80">
+            <span className="material-symbols-outlined text-[28px]">chat_bubble</span>
+          </div>
           <div>
-            <div className="stat-value">{connections.length}</div>
-            <div className="stat-label">Conversations</div>
+            <div className="font-display-lg text-[40px] font-bold leading-tight mb-1 text-on-background">{connections.length}</div>
+            <div className="font-label-md text-on-surface-variant uppercase tracking-widest text-xs">Conversations</div>
           </div>
         </div>
-        <div className="stat-card animate-fade-in-up delay-4">
-          <div className="stat-icon accent">🎯</div>
+
+        <div className="heavy-glass-card rounded-2xl p-8 flex items-center gap-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white/30">
+          <div className="w-14 h-14 rounded-2xl bg-white/60 backdrop-blur-sm flex items-center justify-center text-tertiary shadow-sm border border-white/80">
+            <span className="material-symbols-outlined text-[28px]">target</span>
+          </div>
           <div>
-            <div className="stat-value">{userData?.skills?.length || 0}</div>
-            <div className="stat-label">Skills Listed</div>
+            <div className="font-display-lg text-[40px] font-bold leading-tight mb-1 text-on-background">{userData?.skills?.length || 0}</div>
+            <div className="font-label-md text-on-surface-variant uppercase tracking-widest text-xs">Skills Listed</div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* ===== QUICK ACTIONS ===== */}
-      <div className="dashboard-section">
-        <div className="dashboard-section-header">
-          <h3>⚡ Quick Actions</h3>
-        </div>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <button className="btn btn-primary" onClick={() => navigate('/explore')}>
-            🔍 Explore Mentors
+      <section className="heavy-glass-card rounded-2xl p-8">
+        <h2 className="font-headline-md text-headline-md mb-8 flex items-center gap-3 text-on-background font-semibold">
+          <span className="material-symbols-outlined text-primary text-[28px]">bolt</span>
+          Quick Actions
+        </h2>
+        <div className="flex flex-wrap gap-5">
+          <button
+            className="bg-primary/90 backdrop-blur-md hover:bg-primary text-white font-label-md py-3.5 px-8 rounded-full flex items-center gap-2 transition-all shadow-md hover:shadow-lg border border-primary/50 cursor-pointer"
+            onClick={() => navigate('/explore')}
+          >
+            <span className="material-symbols-outlined text-[20px]">search</span>
+            Explore Mentors
           </button>
-          <button className="btn btn-secondary" onClick={() => navigate('/connections')}>
-            🤝 My Connections
-          </button>
-          <button className="btn btn-secondary" onClick={() => navigate('/messaging')}>
-            💬 Messages
-          </button>
-          <button className="btn btn-secondary" onClick={() => navigate('/profile')}>
-            👤 Edit Profile
-          </button>
-        </div>
-      </div>
 
-      {/* ===== NOTIFICATIONS ===== */}
-      <div className="dashboard-section">
-        <div className="dashboard-section-header">
-          <h3>🔔 Notifications</h3>
-        </div>
-        <div className="notification-list">
-          {notifications.map((item, index) => (
-            <div className="notification-item" key={index}>
-              <span className="notification-icon">📌</span>
-              <span className="notification-text">{item}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+          <button
+            className="bg-white/50 backdrop-blur-md hover:bg-white/70 border border-white/80 text-on-surface font-label-md py-3.5 px-8 rounded-full flex items-center gap-2 transition-all shadow-sm hover:shadow-md cursor-pointer"
+            onClick={() => navigate('/connections')}
+          >
+            <span className="material-symbols-outlined text-[20px]">handshake</span>
+            My Connections
+          </button>
 
-      {/* ===== INCOMING REQUESTS (Alumni Only) ===== */}
-      {userData?.role === 'Alumni' && (
-        <div className="dashboard-section">
-          <div className="dashboard-section-header">
-            <h3>📥 Incoming Requests</h3>
-            {pendingRequests.length > 0 && (
-              <span className="pill pill-warning">{pendingRequests.length} pending</span>
-            )}
-          </div>
-          
-          {incomingRequests.length === 0 ? (
-            <div className="empty-state" style={{ padding: '40px' }}>
-              <div className="empty-state-icon">📭</div>
-              <h3>No incoming requests yet</h3>
-              <p>When students send connection requests, they'll appear here.</p>
-            </div>
-          ) : (
-            incomingRequests.map((request) => (
-              <div 
-                className="request-card" 
-                key={request._id}
+          <button
+            className="bg-white/50 backdrop-blur-md hover:bg-white/70 border border-white/80 text-on-surface font-label-md py-3.5 px-8 rounded-full flex items-center gap-2 transition-all shadow-sm hover:shadow-md cursor-pointer"
+            onClick={() => navigate('/messaging')}
+          >
+            <span className="material-symbols-outlined text-[20px]">chat</span>
+            Messages
+          </button>
+
+          <button
+            className="bg-white/50 backdrop-blur-md hover:bg-white/70 border border-white/80 text-on-surface font-label-md py-3.5 px-8 rounded-full flex items-center gap-2 transition-all shadow-sm hover:shadow-md cursor-pointer"
+            onClick={() => navigate('/profile')}
+          >
+            <span className="material-symbols-outlined text-[20px]">edit</span>
+            Edit Profile
+          </button>
+        </div>
+      </section>
+
+      {/* ===== TWO COLUMN LAYOUT (NOTIFICATIONS & INCOMING REQUESTS) ===== */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        {/* Notifications Column */}
+        <section className={`heavy-glass-card rounded-2xl p-8 flex flex-col ${userData?.role === 'Alumni' ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+          <h2 className="font-headline-md text-headline-md mb-8 flex items-center gap-3 text-on-background font-semibold">
+            <span className="material-symbols-outlined text-secondary text-[28px]">notifications</span>
+            Notifications
+          </h2>
+          <div className="space-y-4 flex-1">
+            {notifications.map((item, index) => (
+              <div
+                key={index}
+                className="bg-white/40 backdrop-blur-sm rounded-xl p-5 border border-white/60 shadow-sm flex items-center gap-5 hover:bg-white/60 transition-colors cursor-pointer group"
               >
-                <div 
-                  style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, cursor: 'pointer', minWidth: 0 }}
-                  onClick={() => openRequestProfile(request)}
-                  title="View student's profile before deciding"
-                >
-                  <UserAvatarSafe user={request.student} size="lg" />
-                  <div className="request-info">
-                    <div className="name">
-                      {request.student?.name || 'Student'}
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 400, marginLeft: '8px' }}>
-                        — click to view profile
-                      </span>
-                    </div>
-                    <div className="message">{request.message || 'No message provided.'}</div>
-                    <span className={`pill ${request.status === 'Pending' ? 'pill-warning' : request.status === 'Accepted' ? 'pill-success' : 'pill-danger'}`} style={{ marginTop: '6px' }}>
-                      {request.status}
-                    </span>
-                  </div>
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-primary text-[20px]">push_pin</span>
                 </div>
-                {request.status === 'Pending' && (
-                  <div className="request-actions">
-                    <button
-                      className="btn btn-success btn-sm"
-                      onClick={() => handleRequestAction(request._id, 'Accepted')}
-                    >
-                      ✓ Accept
-                    </button>
-                    <button
-                      className="btn btn-danger btn-sm"
-                      onClick={() => handleRequestAction(request._id, 'Rejected')}
-                    >
-                      ✗ Reject
-                    </button>
-                  </div>
-                )}
+                <span className="font-body-md text-on-surface font-medium">{item}</span>
               </div>
-            ))
-          )}
-        </div>
-      )}
+            ))}
+          </div>
+        </section>
+
+        {/* Incoming Requests Column (Alumni Only) */}
+        {userData?.role === 'Alumni' && (
+          <section className="heavy-glass-card rounded-2xl p-8 flex flex-col">
+            <h2 className="font-headline-md text-headline-md mb-8 flex items-center gap-3 text-on-background font-semibold">
+              <span className="material-symbols-outlined text-tertiary text-[28px]">inbox</span>
+              Incoming Requests
+              {pendingRequests.length > 0 && (
+                <span className="ml-auto text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold border border-amber-300">
+                  {pendingRequests.length} pending
+                </span>
+              )}
+            </h2>
+
+            {incomingRequests.length === 0 ? (
+              <div className="bg-white/40 backdrop-blur-sm rounded-xl p-8 border border-white/60 text-center text-on-surface-variant">
+                <span className="material-symbols-outlined text-4xl block mb-2 opacity-50">mark_email_read</span>
+                <p className="font-label-md">No incoming requests yet</p>
+                <p className="text-xs mt-1">Student connection requests will show here.</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {incomingRequests.map((request) => (
+                  <div
+                    key={request._id}
+                    className="bg-white/50 backdrop-blur-md rounded-xl p-6 border border-white/80 shadow-md hover:shadow-lg transition-all group relative overflow-hidden"
+                  >
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-tertiary/10 rounded-full blur-xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+                    <div
+                      className="flex items-center gap-4 mb-5 relative z-10 cursor-pointer"
+                      onClick={() => openRequestProfile(request)}
+                      title="View student's profile"
+                    >
+                      <UserAvatarSafe user={request.student} size="lg" />
+                      <div>
+                        <h3 className="font-headline-md text-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+                          {request.student?.name || 'Student'}
+                        </h3>
+                        <p className="text-xs text-on-surface-variant mt-0.5 hover:underline">Click to view profile</p>
+                      </div>
+                    </div>
+                    <p className="font-body-md text-sm text-on-surface-variant mb-6 italic bg-white/40 p-3 rounded-lg border border-white/60 relative z-10">
+                      "{request.message || 'No message provided.'}"
+                    </p>
+                    {request.status === 'Pending' ? (
+                      <div className="flex gap-4 relative z-10">
+                        <button
+                          className="flex-1 bg-primary/90 backdrop-blur-sm text-white font-label-md py-3 rounded-xl transition-all shadow-sm hover:shadow-md hover:bg-primary border border-primary/50 cursor-pointer"
+                          onClick={() => handleRequestAction(request._id, 'Accepted')}
+                        >
+                          Accept
+                        </button>
+                        <button
+                          className="flex-1 bg-white/60 backdrop-blur-sm hover:bg-error/10 border border-error/30 text-error font-label-md py-3 rounded-xl transition-all shadow-sm hover:shadow-md cursor-pointer"
+                          onClick={() => handleRequestAction(request._id, 'Rejected')}
+                        >
+                          Decline
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="relative z-10">
+                        <span className={`text-xs px-3 py-1 rounded-full font-medium ${
+                          request.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {request.status}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+      </div>
 
       {/* ===== PROFILE MODAL ===== */}
       {modalUser && (
@@ -242,21 +298,24 @@ function Dashboard() {
           actions={
             modalRequestStatus === 'Pending' ? (
               <>
-                <button 
-                  className="btn btn-success" 
+                <button
+                  className="bg-primary text-white px-5 py-2.5 rounded-xl font-label-md hover:bg-primary/90 transition-colors cursor-pointer"
                   onClick={() => handleRequestAction(modalRequestId, 'Accepted')}
                 >
                   ✓ Accept Request
                 </button>
-                <button 
-                  className="btn btn-danger" 
+                <button
+                  className="bg-error/10 text-error border border-error/30 px-5 py-2.5 rounded-xl font-label-md hover:bg-error/20 transition-colors cursor-pointer"
                   onClick={() => handleRequestAction(modalRequestId, 'Rejected')}
                 >
-                  ✗ Reject
+                  ✗ Decline
                 </button>
               </>
             ) : (
-              <button className="btn btn-secondary" onClick={() => { setModalUser(null); setModalRequestId(null); }}>
+              <button
+                className="bg-white/60 border border-white/80 px-5 py-2.5 rounded-xl font-label-md hover:bg-white/80 transition-colors cursor-pointer"
+                onClick={() => { setModalUser(null); setModalRequestId(null); }}
+              >
                 Close
               </button>
             )

@@ -111,126 +111,154 @@ const Profile = () => {
         : [];
 
     return (
-        <div className="profile-page">
-            {/* ===== PROFILE HEADER CARD ===== */}
-            <div className="profile-header-card animate-fade-in-up">
-                {displayUser.profilePicture && isValidImage(displayUser.profilePicture) && (
-                    <div className="blur-bg" style={{ backgroundImage: `url(${displayUser.profilePicture})` }} />
-                )}
-                <div className="blur-overlay" />
-                <UserAvatarSafe user={displayUser} size="2xl" />
-                <h2>{formData.name || 'Your Name'}</h2>
-                <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.9rem', maxWidth: '500px', margin: '0 auto' }}>
-                    {formData.bio || 'Add a bio to tell others about yourself'}
-                </p>
-                <span className="role-badge">{contextUser?.role || 'Member'}</span>
-                
-                {parsedSkills.length > 0 && (
-                    <div className="profile-skills-display" style={{ justifyContent: 'center', marginTop: '14px' }}>
-                        {parsedSkills.slice(0, 6).map((skill, i) => (
-                            <span key={i} className="pill" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>{skill}</span>
-                        ))}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* ===== LEFT COLUMN: PROFILE CARD OVERVIEW ===== */}
+            <div className="lg:col-span-5 relative z-10">
+                <div className="glass-card rounded-3xl p-8 flex flex-col items-center text-center relative overflow-hidden h-full">
+                    <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" />
+                    
+                    <div className="relative w-36 h-36 mb-6 z-10">
+                        <UserAvatarSafe user={displayUser} size="2xl" />
                     </div>
-                )}
+
+                    <h2 className="font-headline-lg text-2xl font-bold text-on-surface mb-2 relative z-10">
+                        {formData.name || 'Your Name'}
+                    </h2>
+                    
+                    <span className="inline-block px-5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-label-md text-sm font-semibold mb-6 relative z-10 border border-emerald-300">
+                        {contextUser?.role || 'Member'}
+                    </span>
+
+                    <p className="font-body-md text-sm text-on-surface-variant leading-relaxed mb-8 relative z-10">
+                        {formData.bio || 'Add a bio to tell others about yourself'}
+                    </p>
+
+                    {parsedSkills.length > 0 && (
+                        <div className="flex flex-wrap justify-center gap-2 relative z-10">
+                            {parsedSkills.map((skill, i) => (
+                                <span
+                                    key={i}
+                                    className="px-4 py-2 rounded-full bg-white/60 border border-white/80 text-on-surface font-label-md text-xs font-medium shadow-xs backdrop-blur-sm"
+                                >
+                                    {skill}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* ===== EDIT FORM ===== */}
-            <div className="profile-form-card animate-fade-in-up delay-1">
-                {message && (
-                    <div style={{ 
-                        padding: '12px 18px', 
-                        background: message.includes('Error') ? 'var(--color-danger-light)' : 'var(--color-success-light)', 
-                        color: message.includes('Error') ? 'var(--color-danger)' : 'var(--color-success)', 
-                        borderRadius: 'var(--radius-md)', 
-                        marginBottom: '20px',
-                        fontSize: '0.875rem',
-                        fontWeight: '500'
-                    }}>
-                        {message}
-                    </div>
-                )}
+            {/* ===== RIGHT COLUMN: EDIT FORM ===== */}
+            <div className="lg:col-span-7 relative z-10">
+                <div className="glass-card rounded-3xl p-8 h-full">
+                    <h3 className="font-headline-md text-xl font-semibold text-on-surface mb-6 border-b border-outline-variant/30 pb-4">
+                        Edit Profile
+                    </h3>
 
-                <form onSubmit={handleSubmit} className="profile-form">
-                    <div className="form-group">
-                        <label>Full Name</label>
-                        <input 
-                            type="text" 
-                            name="name" 
-                            value={formData.name} 
-                            onChange={handleChange} 
-                            className="input" 
-                            required 
-                        />
-                    </div>
-                    
-                    <div className="form-group">
-                        <label>Profile Image URL</label>
-                        <input 
-                            type="text" 
-                            name="profileImage" 
-                            value={formData.profileImage} 
-                            onChange={handleChange} 
-                            placeholder="Paste image link here" 
-                            className="input" 
-                        />
-                        {formData.profileImage && (
-                            <div style={{ marginTop: '8px', padding: '12px', background: 'rgba(0,0,0,0.02)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--color-border)' }}>
-                                <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginBottom: '8px' }}>Image Preview:</p>
-                                <img 
-                                    src={formData.profileImage} 
-                                    alt="Preview" 
-                                    style={{ maxWidth: '100px', maxHeight: '100px', borderRadius: '50%', objectFit: 'cover' }}
-                                    onError={(e) => {
-                                        e.target.style.display = 'none';
-                                        e.target.nextSibling.style.display = 'block';
-                                    }}
-                                />
-                                <div style={{ display: 'none', color: 'var(--color-danger)', fontSize: '0.8rem', fontWeight: '500' }}>
-                                    ⚠️ Invalid image link. Make sure you are pasting a direct image link (e.g. ends in .jpg or .png) and not a webpage link.
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                    {message && (
+                        <div className={`p-4 rounded-xl font-label-md text-sm mb-6 ${
+                            message.includes('Error')
+                                ? 'bg-error-container/30 border border-error/30 text-error'
+                                : 'bg-primary-container/30 border border-primary/30 text-primary'
+                        }`}>
+                            {message}
+                        </div>
+                    )}
 
-                    <div className="form-group">
-                        <label>Skills (comma separated)</label>
-                        <input 
-                            type="text" 
-                            name="skills" 
-                            value={formData.skills} 
-                            onChange={handleChange} 
-                            placeholder="e.g. React, Node.js, Python" 
-                            className="input" 
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label>Bio</label>
-                        <textarea 
-                            name="bio" 
-                            value={formData.bio} 
-                            onChange={handleChange} 
-                            rows="4" 
-                            className="textarea"
-                            placeholder="Tell mentors/students about yourself..."
-                        />
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Full Name */}
+                        <div>
+                            <label className="block font-label-md text-sm text-on-surface-variant mb-2 font-medium">Full Name</label>
+                            <input 
+                                type="text" 
+                                name="name" 
+                                value={formData.name} 
+                                onChange={handleChange} 
+                                className="w-full bg-white/40 border border-white/60 rounded-xl px-4 py-3 text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all shadow-xs" 
+                                required 
+                            />
+                        </div>
                         
-                        {/* AI MAGIC BUTTON */}
-                        <button 
-                            type="button" 
-                            onClick={generateBioWithAI} 
-                            disabled={aiLoading} 
-                            className="btn btn-accent btn-sm"
-                            style={{ marginTop: '10px', alignSelf: 'flex-start' }}
-                        >
-                            {aiLoading ? '✨ AI is thinking...' : '✨ Generate Professional Bio with AI'}
-                        </button>
-                    </div>
+                        {/* Profile Image URL */}
+                        <div>
+                            <label className="block font-label-md text-sm text-on-surface-variant mb-2 font-medium">Profile Image URL</label>
+                            <input 
+                                type="text" 
+                                name="profileImage" 
+                                value={formData.profileImage} 
+                                onChange={handleChange} 
+                                placeholder="Paste image link here" 
+                                className="w-full bg-white/40 border border-white/60 rounded-xl px-4 py-3 text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all shadow-xs" 
+                            />
+                            {formData.profileImage && (
+                                <div className="mt-3 p-3 bg-white/30 rounded-xl border border-white/50 space-y-2">
+                                    <p className="text-xs text-on-surface-variant font-medium">Image Preview:</p>
+                                    <img 
+                                        src={formData.profileImage} 
+                                        alt="Preview" 
+                                        className="w-16 h-16 rounded-full object-cover border border-white shadow-sm"
+                                        onError={(e) => {
+                                            e.target.style.display = 'none';
+                                            if (e.target.nextSibling) e.target.nextSibling.style.display = 'block';
+                                        }}
+                                    />
+                                    <div className="hidden text-error text-xs font-medium">
+                                        ⚠️ Invalid image link. Direct image URL required.
+                                    </div>
+                                </div>
+                            )}
+                        </div>
 
-                    <button type="submit" className="btn btn-success btn-block btn-lg">
-                        💾 Save Profile
-                    </button>
-                </form>
+                        {/* Skills */}
+                        <div>
+                            <label className="block font-label-md text-sm text-on-surface-variant mb-2 font-medium">Skills (comma separated)</label>
+                            <input 
+                                type="text" 
+                                name="skills" 
+                                value={formData.skills} 
+                                onChange={handleChange} 
+                                placeholder="e.g. React, Node.js, Python" 
+                                className="w-full bg-white/40 border border-white/60 rounded-xl px-4 py-3 text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all shadow-xs" 
+                            />
+                        </div>
+
+                        {/* Bio */}
+                        <div>
+                            <label className="block font-label-md text-sm text-on-surface-variant mb-2 font-medium">Bio</label>
+                            <textarea 
+                                name="bio" 
+                                value={formData.bio} 
+                                onChange={handleChange} 
+                                rows={5} 
+                                className="w-full bg-white/40 border border-white/60 rounded-xl px-4 py-3 text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all resize-y shadow-xs"
+                                placeholder="Tell mentors/students about yourself..."
+                            />
+                            
+                            {/* AI MAGIC BUTTON */}
+                            <div className="mt-3">
+                                <button 
+                                    type="button" 
+                                    onClick={generateBioWithAI} 
+                                    disabled={aiLoading} 
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-label-md text-xs font-semibold hover:opacity-90 transition-all shadow-md cursor-pointer disabled:opacity-50"
+                                >
+                                    <span className="material-symbols-outlined text-sm">auto_awesome</span>
+                                    {aiLoading ? 'AI is thinking...' : 'Generate Professional Bio with AI'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-outline-variant/30 flex justify-end">
+                            <button
+                                type="submit"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-primary hover:bg-primary/90 text-white font-label-md text-sm font-semibold transition-all shadow-lg hover:shadow-xl cursor-pointer"
+                            >
+                                <span className="material-symbols-outlined text-lg">save</span>
+                                Save Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     );
