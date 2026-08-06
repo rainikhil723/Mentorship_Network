@@ -143,7 +143,7 @@ function ExploreMentors() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 items-start">
         {/* ===== LEFT FILTER SIDEBAR ===== */}
-        <aside className="glass-card rounded-xl p-6 sticky top-[100px] space-y-6">
+        <aside className="glass-card bg-surface rounded-2xl p-6 sticky top-[100px] space-y-6">
           {/* Search */}
           <div>
             <h3 className="flex items-center gap-2 font-label-md text-xs text-on-surface-variant uppercase tracking-wider mb-3">
@@ -246,8 +246,8 @@ function ExploreMentors() {
         {/* ===== RESULTS CANVAS ===== */}
         <div className="flex flex-col gap-6">
           <header className="flex items-baseline gap-4 mb-2">
-            <h2 className="font-headline-lg text-2xl font-semibold text-on-background flex items-center gap-3">
-              <span>{selectedRole === 'Student' ? '🎓 Available Students' : '🎓 Available Mentors'}</span>
+            <h2 className="font-headline-lg text-3xl font-bold text-on-background flex items-center gap-3">
+              Available Mentors
             </h2>
             <span className="font-label-md text-sm text-on-surface-variant">({filteredMentors.length} found)</span>
           </header>
@@ -255,15 +255,13 @@ function ExploreMentors() {
           {loading ? (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="glass-card rounded-xl p-6 flex flex-col gap-4 animate-pulse">
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-white/60" />
-                    <div className="space-y-2 flex-1">
-                      <div className="h-4 bg-white/60 rounded w-1/2" />
-                      <div className="h-3 bg-white/40 rounded w-1/3" />
-                    </div>
+                <div key={i} className="glass-card bg-surface rounded-2xl p-6 flex flex-col gap-4 animate-pulse items-center">
+                  <div className="w-20 h-20 rounded-full bg-surface-variant/60" />
+                  <div className="space-y-3 w-full flex flex-col items-center">
+                    <div className="h-5 bg-surface-variant/60 rounded w-1/2" />
+                    <div className="h-4 bg-surface-variant/40 rounded w-1/3" />
                   </div>
-                  <div className="h-10 bg-white/40 rounded-lg mt-auto" />
+                  <div className="w-full h-12 bg-surface-variant/40 rounded-xl mt-4" />
                 </div>
               ))}
             </div>
@@ -281,46 +279,46 @@ function ExploreMentors() {
                 return (
                   <article
                     key={mentor._id}
-                    className="glass-card rounded-xl p-6 flex flex-col gap-4 transition-all duration-300 hover:shadow-lg cursor-pointer"
+                    className="glass-card bg-surface rounded-2xl p-6 flex flex-col gap-5 transition-all duration-300 hover:shadow-lg cursor-pointer text-center items-center"
                     onClick={() => setModalUser(mentor)}
                   >
-                    <div className="flex items-start gap-4">
-                      <UserAvatarSafe user={mentor} size="lg" />
-                      <div className="flex-1">
-                        <h3 className="font-headline-md text-lg font-semibold text-on-surface m-0 hover:text-primary transition-colors">
+                    <div className="flex flex-col items-center gap-4 w-full">
+                      <UserAvatarSafe user={mentor} size="xl" />
+                      <div className="w-full">
+                        <h3 className="font-headline-md text-xl font-bold text-on-surface m-0 hover:text-primary transition-colors truncate">
                           {mentor.name}
                         </h3>
-                        <p className="font-body-md text-sm text-on-surface-variant">
+                        <p className="font-body-md text-sm text-on-surface-variant truncate mt-1">
                           {mentor.company ? `${mentor.role} at ${mentor.company}` : mentor.role}
                         </p>
                       </div>
                     </div>
 
                     {matchCount > 0 && (
-                      <div className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-emerald-100/80 text-emerald-800 font-medium w-fit border border-emerald-300">
-                        ✨ {matchCount} skill{matchCount > 1 ? 's' : ''} in common
+                      <div className="inline-flex items-center justify-center gap-1 text-xs px-3 py-1.5 rounded-full bg-primary-fixed/80 text-on-primary-fixed font-bold border border-primary-fixed-dim">
+                        <span className="material-symbols-outlined text-[14px] text-amber-500 mr-1 align-middle">stars</span> {matchCount} skill{matchCount > 1 ? 's' : ''} in common
                       </div>
                     )}
 
-                    <div className="flex-1 py-1">
-                      <div className="flex flex-wrap gap-1.5 mb-2">
-                        {(mentor.skills || []).slice(0, 5).map((skill, i) => (
-                          <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-white/60 border border-white/80 text-on-surface font-medium">
+                    <div className="flex-1 py-1 w-full flex flex-col items-center">
+                      <div className="flex flex-wrap justify-center gap-2 mb-4">
+                        {(mentor.skills || []).slice(0, 3).map((skill, i) => (
+                          <span key={i} className="text-xs px-3 py-1 rounded-full bg-surface-variant/30 border border-outline-variant/30 text-on-surface font-semibold tracking-wide uppercase">
                             {skill}
                           </span>
                         ))}
-                        {(mentor.skills || []).length > 5 && (
-                          <span className="text-xs px-2 py-1 rounded-full bg-white/40 border border-white/60 text-on-surface-variant opacity-80">
-                            +{mentor.skills.length - 5}
+                        {(mentor.skills || []).length > 3 && (
+                          <span className="text-xs px-2.5 py-1 rounded-full bg-surface-variant/20 border border-outline-variant/20 text-on-surface-variant font-semibold">
+                            +{mentor.skills.length - 3}
                           </span>
                         )}
                         {(!mentor.skills || mentor.skills.length === 0) && (
-                          <span className="text-xs text-on-surface-variant italic">No skills listed</span>
+                          <span className="text-sm font-bold text-on-surface-variant">No skills listed</span>
                         )}
                       </div>
 
                       {mentor.experience && (
-                        <p className="text-xs text-on-surface-variant flex items-center gap-1 mt-2">
+                        <p className="text-xs text-on-surface-variant font-bold flex items-center justify-center gap-1.5 mt-auto">
                           <span className="material-symbols-outlined text-sm text-amber-500">star</span>
                           <span>{mentor.experience}</span>
                         </p>
@@ -329,7 +327,7 @@ function ExploreMentors() {
 
                     {alreadySent ? (
                       <button
-                        className="w-full bg-emerald-600/20 text-emerald-800 font-label-md text-sm py-3 px-4 rounded-lg flex items-center justify-center gap-2 cursor-default border border-emerald-500/30"
+                        className="w-full bg-primary-fixed/30 text-on-primary-fixed font-label-md text-sm py-3 px-4 rounded-lg flex items-center justify-center gap-2 cursor-default border border-primary-fixed-dim/40"
                         disabled
                         onClick={(e) => e.stopPropagation()}
                       >
@@ -338,13 +336,13 @@ function ExploreMentors() {
                       </button>
                     ) : (
                       <button
-                        className="w-full bg-primary text-white font-label-md text-sm py-3 px-4 rounded-lg flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors mt-auto shadow-sm border border-primary/50 cursor-pointer"
+                        className="w-full bg-[#475949] text-white font-label-md font-bold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-[#364438] transition-colors mt-auto shadow-sm cursor-pointer"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleConnect(mentor._id);
                         }}
                       >
-                        <span className="material-symbols-outlined text-base">handshake</span>
+                        <span className="material-symbols-outlined text-[18px]">sell</span>
                         Send Connection Request
                       </button>
                     )}
@@ -364,8 +362,8 @@ function ExploreMentors() {
           actions={
             <>
               {isRequestSent(modalUser._id) ? (
-                <button className="bg-emerald-100 text-emerald-800 px-5 py-2.5 rounded-xl font-label-md cursor-default" disabled>
-                  ✓ Request Sent
+                <button className="bg-primary-fixed text-on-primary-fixed border border-primary-fixed-dim px-5 py-2.5 rounded-xl font-label-md cursor-default" disabled>
+                  <span className="material-symbols-outlined text-sm align-middle mr-1">check</span> Request Sent
                 </button>
               ) : (
                 <button

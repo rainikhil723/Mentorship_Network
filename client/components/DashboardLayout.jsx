@@ -1,18 +1,19 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import API from '../services/api';
 
 // Helper: Get the best available profile image, or a default placeholder
 export function getBestImage(user) {
   const defaultImage = "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
-  
+
   if (user?.profileImage && !user.profileImage.includes('blank-profile-picture')) {
     return user.profileImage;
   }
   if (user?.profilePicture && !user.profilePicture.includes('blank-profile-picture')) {
     return user.profilePicture;
   }
-  
+
   return defaultImage;
 }
 
@@ -70,7 +71,30 @@ function DashboardLayout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [notifications, setNotifications] = useState([]);
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        if (userData?.role === 'Alumni') {
+          const requestsRes = await API.get('/connections/incoming');
+          const pendingCount = (requestsRes.data.data || []).filter((req) => req.status === 'Pending').length;
+          setNotifications([
+            pendingCount > 0 ? `${pendingCount} new request${pendingCount > 1 ? 's' : ''} waiting` : 'No new requests',
+            'Open connections to chat with accepted matches'
+          ]);
+        } else if (userData?.role === 'Student') {
+          setNotifications(['You can browse mentors and send connection requests', 'Accepted matches will appear in your connections panel']);
+        }
+      } catch (err) {
+        console.error("Failed to fetch notifications:", err);
+      }
+    };
+    if (userData) fetchNotifications();
+  }, [userData]);
 
   const handleLogout = () => {
     logout();
@@ -78,19 +102,34 @@ function DashboardLayout({ children }) {
   };
 
   return (
-    <div className="bg-background text-on-background font-body-md min-h-screen flex">
-      {/* ===== LEFT SIDEBAR ===== */}
-      <nav className="hidden md:flex bg-background w-sidebar-width h-screen left-0 border-r border-outline-variant/40 flex-col py-unit fixed z-50">
-        {/* Logo */}
-        <div className="px-gutter py-6 flex items-center gap-3 border-b border-outline-variant/30 mb-6">
-          <div className="w-10 h-10 rounded-[14px] bg-primary-container flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-on-primary-container" style={{ fontVariationSettings: "'FILL' 1" }}>school</span>
-          </div>
-          <div>
-            <h1 className="font-headline-md text-headline-md font-bold text-on-background">MentorNet</h1>
-          </div>
-        </div>
+    <div className="bg-transparent text-on-background font-body-md min-h-screen flex relative">
+      {/* ===== MOBILE SIDEBAR OVERLAY ===== */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
 
+      {/* ===== LEFT SIDEBAR ===== */}
+      <nav className={`${isSidebarOpen ? 'flex' : 'hidden'} md:flex bg-background w-sidebar-width h-screen left-0 border-r border-outline-variant/40 flex-col py-unit fixed z-50`}>
+        {/* Logo */}
+        <div className="px-5 py-3 flex items-center justify-between md:justify-start border-b border-outline-variant/30 mb-2">
+          <div className="flex items-center shrink-0">
+            <img
+              src="/logo.png"
+              alt="App Logo"
+              className="h-20 w-auto object-contain"
+            />
+          </div>
+          {/* Mobile Close Button */}
+          <button
+            className="md:hidden text-on-surface-variant p-2 -mr-2 cursor-pointer shrink-0"
+            onClick={() => setIsSidebarOpen(false)}
+          >
+            <span className="material-symbols-outlined text-xl">close</span>
+          </button>
+        </div>
         {/* Menu Label */}
         <div className="px-4 mb-4">
           <span className="text-caption font-caption text-on-surface-variant uppercase tracking-wider pl-4">Main Menu</span>
@@ -104,11 +143,11 @@ function DashboardLayout({ children }) {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 ${
-                  isActive
+                onClick={() => setIsSidebarOpen(false)}
+                className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 ${isActive
                     ? 'text-white bg-primary shadow-md scale-95'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 hover:scale-95'
-                }`}
+                  }`}
               >
                 <span
                   className="material-symbols-outlined"
@@ -133,9 +172,17 @@ function DashboardLayout({ children }) {
       </nav>
 
       {/* ===== MAIN CONTENT AREA ===== */}
-      <div className="flex-1 flex flex-col min-h-screen md:ml-sidebar-width bg-gradient-to-br from-surface-container-lowest via-primary/10 to-surface-container">
+      <div className="flex-1 flex flex-col min-h-screen md:ml-sidebar-width bg-transparent w-full overflow-x-hidden">
         {/* ===== TOP BAR ===== */}
-        <header className="bg-surface/60 backdrop-blur-xl sticky top-0 z-40 border-b border-outline-variant/40 flex justify-between items-center px-gutter py-4 h-20 shrink-0">
+        <header className="bg-surface/90 backdrop-blur-xl sticky top-0 z-30 border-b border-outline-variant/50 shadow-sm flex items-center px-4 md:px-gutter py-2 h-16 shrink-0">
+          {/* Mobile Hamburger */}
+          <button
+            className="md:hidden text-on-surface-variant hover:text-on-surface mr-4 cursor-pointer p-2 -ml-2"
+            onClick={() => setIsSidebarOpen(true)}
+          >
+            <span className="material-symbols-outlined text-2xl">menu</span>
+          </button>
+
           {/* Search */}
           <div className="hidden md:flex flex-1 max-w-md relative group">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors">search</span>
@@ -148,18 +195,58 @@ function DashboardLayout({ children }) {
             />
           </div>
 
-          <div className="flex items-center gap-6 ml-auto">
-            <button
-              className="text-on-surface-variant hover:text-primary transition-colors relative cursor-pointer"
-              title="Notifications"
-              onClick={() => navigate('/dashboard')}
+          <div className="flex items-center gap-4 md:gap-6 ml-auto">
+            {/* Notification Dropdown */}
+            <div
+              className="relative cursor-pointer flex items-center justify-center"
+              onBlur={() => setTimeout(() => setNotificationOpen(false), 200)}
+              tabIndex={0}
             >
-              <span className="material-symbols-outlined">notifications</span>
-              <span className="absolute top-0 right-0 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
-            </button>
+              <button
+                className="text-on-surface-variant hover:text-primary transition-colors relative cursor-pointer p-1"
+                title="Notifications"
+                onClick={() => setNotificationOpen(!notificationOpen)}
+              >
+                <span className="material-symbols-outlined">notifications</span>
+                <span className="absolute top-0 right-0 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+              </button>
+
+              {notificationOpen && (
+                <div className="absolute right-0 top-full mt-4 w-72 bg-surface backdrop-blur-xl rounded-2xl shadow-xl border border-outline-variant/40 py-3 z-50 text-left">
+                  <div className="px-4 pb-3 border-b border-outline-variant/30 mb-2 flex justify-between items-center">
+                    <h3 className="font-label-md font-bold text-on-surface">Notifications</h3>
+                    {notifications.length > 0 && (
+                      <span className="text-xs bg-error/10 text-error px-2 py-0.5 rounded-full font-bold">{notifications.length} updates</span>
+                    )}
+                  </div>
+                  <div className="max-h-60 overflow-y-auto">
+                    {notifications.length > 0 ? notifications.map((note, idx) => (
+                      <div key={idx} className="px-4 py-3 text-sm text-on-surface-variant hover:bg-surface-variant/50 cursor-pointer transition-colors" onClick={() => navigate('/dashboard')}>
+                        <div className="flex items-start gap-3">
+                          <span className="material-symbols-outlined text-primary text-xl mt-0.5">push_pin</span>
+                          <p className="text-xs leading-relaxed font-medium">{note}</p>
+                        </div>
+                      </div>
+                    )) : (
+                      <div className="px-4 py-6 text-center text-sm text-on-surface-variant">
+                        No new notifications
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-2 pt-2 border-t border-outline-variant/30">
+                    <button
+                      className="w-full text-center text-primary font-label-md text-sm py-2 hover:bg-primary/10 transition-colors cursor-pointer"
+                      onClick={() => navigate('/dashboard')}
+                    >
+                      View All
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div
-              className="flex items-center gap-3 pl-6 border-l border-outline-variant/30 cursor-pointer group relative"
+              className="flex items-center gap-3 pl-4 md:pl-6 border-l border-outline-variant/30 cursor-pointer group relative"
               onClick={() => setDropdownOpen(!dropdownOpen)}
               onBlur={() => setTimeout(() => setDropdownOpen(false), 200)}
               tabIndex={0}
@@ -174,10 +261,10 @@ function DashboardLayout({ children }) {
                 className="w-10 h-10 rounded-full border border-outline-variant/50 object-cover"
                 onError={(e) => { e.target.src = "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"; }}
               />
-              <span className="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+              <span className="material-symbols-outlined text-on-surface-variant text-sm hidden md:block">expand_more</span>
 
               {dropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 bg-surface backdrop-blur-xl rounded-2xl shadow-xl border border-outline-variant/40 py-2 z-50 text-left">
+                <div className="absolute right-0 top-full mt-4 w-48 bg-surface backdrop-blur-xl rounded-2xl shadow-xl border border-outline-variant/40 py-2 z-50 text-left">
                   <button
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-on-surface hover:bg-surface-variant/50 transition-colors cursor-pointer"
                     onClick={() => navigate('/profile')}
@@ -204,7 +291,7 @@ function DashboardLayout({ children }) {
         </header>
 
         {/* ===== MAIN CONTENT ===== */}
-        <div className="p-6 md:p-10 max-w-container-max w-full mx-auto space-y-12 pb-24 flex-1">
+        <div className="p-4 md:p-10 max-w-container-max w-full mx-auto space-y-12 pb-24 flex-1">
           {children}
         </div>
       </div>

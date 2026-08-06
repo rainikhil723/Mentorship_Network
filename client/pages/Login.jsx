@@ -33,8 +33,9 @@ function Login() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-logo">
-          <div className="auth-logo-icon">🎓</div>
-          <h1>Welcome Back</h1>
+          <div className="flex justify-center mb-6">
+            <img src="/logo.png" alt="App Logo" className="h-20 object-contain" />
+          </div>
           <p className="auth-subtitle">Sign in to your Mentorship Network account</p>
         </div>
 

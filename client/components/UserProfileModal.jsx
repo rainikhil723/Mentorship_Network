@@ -29,12 +29,12 @@ function UserProfileModal({ user, onClose, actions }) {
   }, [onClose]);
 
   const details = [
-    { icon: '🏢', label: 'Company', value: user.company },
-    { icon: '🎓', label: 'College', value: user.college },
-    { icon: '⭐', label: 'Experience', value: user.experience },
-    { icon: '📍', label: 'Location', value: user.location },
-    { icon: '🏭', label: 'Industry', value: user.industry },
-    { icon: '📧', label: 'Email', value: user.email },
+    { icon: 'apartment', label: 'Company', value: user.company },
+    { icon: 'school', label: 'College', value: user.college },
+    { icon: 'workspace_premium', label: 'Experience', value: user.experience },
+    { icon: 'location_on', label: 'Location', value: user.location },
+    { icon: 'factory', label: 'Industry', value: user.industry },
+    { icon: 'mail', label: 'Email', value: user.email },
   ].filter(d => d.value); // Only show non-empty details
 
   return (
@@ -58,7 +58,7 @@ function UserProfileModal({ user, onClose, actions }) {
           <h2 className="font-headline-md text-xl font-bold text-on-surface mb-1">
             {user.name || 'User'}
           </h2>
-          <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-label-md text-xs font-semibold border border-emerald-300">
+          <span className="inline-block px-3.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-xs font-semibold border border-primary-fixed-dim">
             {user.role || 'Member'}
           </span>
         </div>
@@ -77,7 +77,7 @@ function UserProfileModal({ user, onClose, actions }) {
             <div className="grid grid-cols-2 gap-3">
               {details.map((detail, i) => (
                 <div key={i} className="p-3 rounded-xl bg-white/40 border border-white/60 flex items-center gap-3">
-                  <span className="text-lg">{detail.icon}</span>
+                  <span className="material-symbols-outlined text-primary text-xl">{detail.icon}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] text-on-surface-variant uppercase font-semibold tracking-wider">{detail.label}</p>
                     <p className="text-xs text-on-surface font-medium truncate">{detail.value}</p>
@@ -91,7 +91,7 @@ function UserProfileModal({ user, onClose, actions }) {
           {user.skills && user.skills.length > 0 && (
             <div>
               <h4 className="font-label-md text-xs text-on-surface-variant uppercase tracking-wider mb-2.5 font-semibold">
-                🛠️ Skills
+                <span className="material-symbols-outlined text-primary text-xl">handyman</span> Skills
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {user.skills.map((skill, i) => (

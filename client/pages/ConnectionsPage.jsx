@@ -49,9 +49,9 @@ function ConnectionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-headline-lg text-2xl font-bold text-on-background flex items-center gap-3">
-            <span>🤝 My Connections</span>
+            <span className="flex items-center gap-3"><span className="material-symbols-outlined text-3xl">handshake</span> My Connections</span>
             {connections.length > 0 && (
-              <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300">
+              <span className="text-xs px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold border border-primary-fixed-dim">
                 {connections.length} active
               </span>
             )}
@@ -94,39 +94,39 @@ function ConnectionsPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {connections.map((connection) => {
             const other = getOtherUser(connection);
             return (
               <div
                 key={connection._id}
-                className="glass-card rounded-2xl p-6 flex items-center justify-between gap-4 hover:shadow-lg transition-all duration-300"
+                className="glass-card bg-surface rounded-2xl p-6 flex flex-col items-center text-center gap-4 hover:shadow-lg transition-all duration-300"
               >
                 <div
-                  className="flex items-center gap-4 flex-1 cursor-pointer min-w-0 group"
+                  className="flex flex-col items-center gap-3 w-full cursor-pointer group"
                   onClick={() => openProfile(connection)}
                   title="View profile"
                 >
-                  <UserAvatarSafe user={other} size="lg" />
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-headline-md text-base font-semibold text-on-surface group-hover:text-primary transition-colors truncate">
+                  <UserAvatarSafe user={other} size="xl" />
+                  <div className="w-full">
+                    <h4 className="font-headline-md text-lg font-bold text-on-surface group-hover:text-primary transition-colors truncate">
                       {other?.name || 'Connection'}
                     </h4>
-                    <p className="text-xs text-on-surface-variant truncate">
-                      {other?.role}{other?.company ? ` • ${other.company}` : ''}
+                    <p className="text-sm font-semibold text-on-surface-variant truncate mt-1">
+                      {other?.role}{other?.company ? ` at ${other.company}` : ''}
                     </p>
-                    <p className="text-[11px] text-on-surface-variant/70 truncate mt-0.5">
+                    <p className="text-xs text-on-surface-variant/70 truncate mt-1">
                       {other?.email}
                     </p>
                   </div>
                 </div>
 
                 <button
-                  className="bg-primary/90 text-white hover:bg-primary px-4 py-2.5 rounded-xl font-label-md text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs shrink-0 cursor-pointer"
+                  className="w-full bg-[#475949] text-white hover:bg-[#364438] px-4 py-3 rounded-xl font-label-md text-sm font-bold flex items-center justify-center gap-2 transition-colors shadow-sm cursor-pointer mt-2"
                   onClick={() => navigate(`/messages/${connection._id}`)}
                 >
-                  <span className="material-symbols-outlined text-base">chat</span>
-                  Chat
+                  <span className="material-symbols-outlined text-[18px]">chat</span>
+                  Open Chat
                 </button>
               </div>
             );

@@ -46,8 +46,9 @@ function Register() {
     <div className="auth-page">
       <div className="auth-card" style={{ maxWidth: '480px' }}>
         <div className="auth-logo">
-          <div className="auth-logo-icon">🎓</div>
-          <h1>Join MentorNet</h1>
+          <div className="flex justify-center mb-6">
+            <img src="/logo.png" alt="App Logo" className="h-20 object-contain" />
+          </div>
           <p className="auth-subtitle">Create your account and start your mentorship journey</p>
         </div>
 

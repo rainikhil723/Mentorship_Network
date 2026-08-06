@@ -323,10 +323,10 @@ function MessagesPage() {
                 type="button"
                 onClick={handleEnhanceMessage}
                 disabled={isEnhancing || !text.trim()}
-                className="px-3 py-2 bg-purple-600/20 text-purple-800 border border-purple-300 rounded-xl text-xs font-semibold hover:bg-purple-600/30 transition-all cursor-pointer disabled:opacity-40 shrink-0 flex items-center gap-1"
+                className="px-3 py-2 bg-gradient-to-r from-primary/10 to-tertiary/10 text-tertiary border border-tertiary/30 rounded-xl text-xs font-bold hover:from-primary/20 hover:to-tertiary/20 transition-all cursor-pointer disabled:opacity-40 shrink-0 flex items-center gap-1 shadow-sm"
                 title="Enhance message with AI"
               >
-                <span className="material-symbols-outlined text-xs">auto_awesome</span>
+                <span className="material-symbols-outlined text-xs">magic_button</span>
                 {isEnhancing ? '...' : 'Enhance'}
               </button>
 

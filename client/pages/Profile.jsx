@@ -125,7 +125,7 @@ const Profile = () => {
                         {formData.name || 'Your Name'}
                     </h2>
                     
-                    <span className="inline-block px-5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-label-md text-sm font-semibold mb-6 relative z-10 border border-emerald-300">
+                    <span className="inline-block px-5 py-1.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-sm font-semibold mb-6 relative z-10 border border-primary-fixed-dim">
                         {contextUser?.role || 'Member'}
                     </span>
 
@@ -203,7 +203,7 @@ const Profile = () => {
                                         }}
                                     />
                                     <div className="hidden text-error text-xs font-medium">
-                                        ⚠️ Invalid image link. Direct image URL required.
+                                        <span className="material-symbols-outlined text-sm align-middle mr-1">warning</span> Invalid image link. Direct image URL required.
                                     </div>
                                 </div>
                             )}
@@ -240,10 +240,10 @@ const Profile = () => {
                                     type="button" 
                                     onClick={generateBioWithAI} 
                                     disabled={aiLoading} 
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-label-md text-xs font-semibold hover:opacity-90 transition-all shadow-md cursor-pointer disabled:opacity-50"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-tertiary text-white font-label-md text-xs font-bold hover:opacity-90 transition-all shadow-md cursor-pointer border border-tertiary/30 disabled:opacity-50"
                                 >
-                                    <span className="material-symbols-outlined text-sm">auto_awesome</span>
-                                    {aiLoading ? 'AI is thinking...' : 'Generate Professional Bio with AI'}
+                                    <span className="material-symbols-outlined text-sm">magic_button</span>
+                                    {aiLoading ? 'AI is thinking...' : 'Generate Professional Bio'}
                                 </button>
                             </div>
                         </div>

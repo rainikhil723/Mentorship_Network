@@ -99,7 +99,7 @@ function Dashboard() {
           </div>
           <div className="flex-1">
             <h1 className="font-headline-lg text-[32px] text-on-background mb-4 flex items-center gap-3">
-              Welcome back, {userData?.name?.split(' ')[0] || 'User'}! <span className="text-3xl">👋</span>
+              Welcome back, {userData?.name?.split(' ')[0] || 'User'}! <span className="material-symbols-outlined text-[36px] text-tertiary">waving_hand</span>
             </h1>
             <p className="font-body-md text-on-surface-variant max-w-4xl leading-relaxed text-lg">
               {userData?.bio || `${userData?.role || 'Member'} on the Mentorship Network. Connect, share knowledge, and grow together.`}
@@ -239,44 +239,44 @@ function Dashboard() {
                 {incomingRequests.map((request) => (
                   <div
                     key={request._id}
-                    className="bg-white/50 backdrop-blur-md rounded-xl p-6 border border-white/80 shadow-md hover:shadow-lg transition-all group relative overflow-hidden"
+                    className="bg-surface rounded-2xl p-6 shadow-md hover:shadow-lg transition-all group relative overflow-hidden flex flex-col items-center text-center gap-4"
                   >
                     <div className="absolute top-0 right-0 w-24 h-24 bg-tertiary/10 rounded-full blur-xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                     <div
-                      className="flex items-center gap-4 mb-5 relative z-10 cursor-pointer"
+                      className="flex flex-col items-center gap-3 w-full relative z-10 cursor-pointer"
                       onClick={() => openRequestProfile(request)}
                       title="View student's profile"
                     >
-                      <UserAvatarSafe user={request.student} size="lg" />
-                      <div>
-                        <h3 className="font-headline-md text-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+                      <UserAvatarSafe user={request.student} size="xl" />
+                      <div className="w-full">
+                        <h3 className="font-headline-md text-xl text-on-surface font-bold group-hover:text-primary transition-colors truncate">
                           {request.student?.name || 'Student'}
                         </h3>
-                        <p className="text-xs text-on-surface-variant mt-0.5 hover:underline">Click to view profile</p>
+                        <p className="text-sm text-on-surface-variant mt-1 hover:underline">Click to view profile</p>
                       </div>
                     </div>
-                    <p className="font-body-md text-sm text-on-surface-variant mb-6 italic bg-white/40 p-3 rounded-lg border border-white/60 relative z-10">
+                    <p className="font-body-md text-sm text-on-surface-variant italic bg-surface-variant/30 p-4 rounded-xl border border-outline-variant/30 w-full relative z-10 mb-2">
                       "{request.message || 'No message provided.'}"
                     </p>
                     {request.status === 'Pending' ? (
-                      <div className="flex gap-4 relative z-10">
+                      <div className="flex gap-4 w-full relative z-10 mt-auto">
                         <button
-                          className="flex-1 bg-primary/90 backdrop-blur-sm text-white font-label-md py-3 rounded-xl transition-all shadow-sm hover:shadow-md hover:bg-primary border border-primary/50 cursor-pointer"
+                          className="flex-1 bg-[#475949] text-white font-label-md py-3 rounded-xl transition-all shadow-sm hover:bg-[#364438] cursor-pointer"
                           onClick={() => handleRequestAction(request._id, 'Accepted')}
                         >
                           Accept
                         </button>
                         <button
-                          className="flex-1 bg-white/60 backdrop-blur-sm hover:bg-error/10 border border-error/30 text-error font-label-md py-3 rounded-xl transition-all shadow-sm hover:shadow-md cursor-pointer"
+                          className="flex-1 bg-surface-variant/50 hover:bg-error/10 text-error font-label-md font-bold py-3 rounded-xl transition-all cursor-pointer"
                           onClick={() => handleRequestAction(request._id, 'Rejected')}
                         >
                           Decline
                         </button>
                       </div>
                     ) : (
-                      <div className="relative z-10">
-                        <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-                          request.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      <div className="relative z-10 mt-auto pt-2">
+                        <span className={`text-sm px-4 py-1.5 rounded-full font-bold border ${
+                          request.status === 'Accepted' ? 'bg-primary-fixed text-on-primary-fixed border-primary-fixed-dim' : 'bg-error-container text-on-error-container border-error-container/50'
                         }`}>
                           {request.status}
                         </span>
@@ -302,13 +302,13 @@ function Dashboard() {
                   className="bg-primary text-white px-5 py-2.5 rounded-xl font-label-md hover:bg-primary/90 transition-colors cursor-pointer"
                   onClick={() => handleRequestAction(modalRequestId, 'Accepted')}
                 >
-                  ✓ Accept Request
+                  <span className="material-symbols-outlined text-sm align-middle mr-1">check</span> Accept Request
                 </button>
                 <button
                   className="bg-error/10 text-error border border-error/30 px-5 py-2.5 rounded-xl font-label-md hover:bg-error/20 transition-colors cursor-pointer"
                   onClick={() => handleRequestAction(modalRequestId, 'Rejected')}
                 >
-                  ✗ Decline
+                  <span className="material-symbols-outlined text-sm align-middle mr-1">close</span> Decline
                 </button>
               </>
             ) : (
